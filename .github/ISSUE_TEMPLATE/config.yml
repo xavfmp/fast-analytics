@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Une question ou une discussion
+    url: https://github.com/xavfmp/fast-analytics/discussions
+    about: Pour demander de l'aide ou partager un retour, utilisez les Discussions plutôt qu'un ticket.
