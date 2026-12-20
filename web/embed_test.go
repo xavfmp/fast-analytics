@@ -164,3 +164,13 @@ func TestDemoButtonOnlyWhenConfigured(t *testing.T) {
 		}
 	}
 }
+
+func TestLandingForwardsHashLinksClickedWithoutReload(t *testing.T) {
+	// A link such as /#/public/<token> clicked from the landing page only
+	// changes the hash: the page does not reload, so the redirect must also
+	// run on hashchange.
+	b := serve(Options{}, "/", false, "GET").Body.String()
+	if !strings.Contains(b, "hashchange") {
+		t.Fatal("hash-only navigation from the landing page must be forwarded to the app")
+	}
+}

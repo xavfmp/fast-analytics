@@ -18,7 +18,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"fastanalytics","applicationCategory":"BusinessApplication","operatingSystem":"Linux","url":{{.BaseURL}},"description":"Analytique web sans cookie, auto-hébergée."{{if .Cloud}},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}{{end}}}
 </script>
-<script>if(/^#\/./.test(location.hash))location.replace("/app"+location.search+location.hash)</script>
+<script>function fwd(){if(/^#\/./.test(location.hash))location.replace("/app"+location.search+location.hash)}fwd();addEventListener("hashchange",fwd)</script>
 <style>
 :root{--page:#fbfbfc;--surface:#fff;--surface-2:#f5f5f7;--ink:#1b1b1f;--ink-2:#61616b;--ink-3:#8e8e99;--grid:#ececf0;--border:rgba(20,20,40,.09);--border-strong:rgba(20,20,40,.18);--accent:#5e6ad2;--accent-ink:#fff;--accent-soft:rgba(94,106,210,.12);--up:#11803a;--shadow:0 1px 2px rgba(20,20,40,.06),0 18px 50px -12px rgba(20,20,40,.18);color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--page:#0b0b0e;--surface:#131317;--surface-2:#1a1a20;--ink:#ececf1;--ink-2:#9b9ba8;--ink-3:#6c6c79;--grid:#23232b;--border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.16);--accent:#7c87f0;--accent-ink:#0b0b0e;--accent-soft:rgba(124,135,240,.16);--up:#4cc27a;--shadow:0 1px 2px rgba(0,0,0,.5),0 18px 50px -12px rgba(0,0,0,.7);color-scheme:dark}}
