@@ -23,6 +23,8 @@ Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.
 - **Géolocalisation locale** (ville, région, pays, FAI) avec DB-IP Lite, détection des navigateurs/systèmes/appareils et des robots, sans service tiers.
 - Stockage : **ClickHouse** pour les visites (cumuls horaires par vues matérialisées), **SQLite** pour les comptes et les sites.
 
+![Onglet Live : visites en temps réel, carte, pages en cours et pays](docs/screenshots/live.gif)
+
 ![Carte de chaleur des visiteurs par ville](docs/screenshots/map-dark.jpg)
 
 Pas de notion de session ni de taux de rebond : ce sont des mesures qui exigent un identifiant persistant.

@@ -21,6 +21,8 @@ Try it without installing anything: [live demo](https://fastanalytics.xj1.fr/#/p
 - **Local geolocation** (city, region, country, ISP) using DB-IP Lite, plus browser/OS/device and bot detection, with no third-party service.
 - Storage: **ClickHouse** for hits (hourly rollups through materialized views), **SQLite** for accounts and sites.
 
+![Live tab: real-time visits, map, current pages and countries](docs/screenshots/live.gif)
+
 ![Heat map of visitors by city](docs/screenshots/map-dark.jpg)
 
 There are no sessions and no bounce rate: those metrics require a persistent identifier.
