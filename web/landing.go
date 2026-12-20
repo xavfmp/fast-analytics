@@ -31,9 +31,14 @@ var landingTmpl = template.Must(template.New("landing").Parse(landingSrc))
 
 func (o Options) landingHTML() ([]byte, error) {
 	var b bytes.Buffer
-	err := landingTmpl.Execute(&b, landingData{BaseURL: o.base(), Cloud: o.Registration == "open", MaxSites: o.MaxSites, DemoURL: o.DemoURL})
+	err := landingTmpl.Execute(&b, landingData{BaseURL: o.base(), Cloud: o.Registration == "open", MaxSites: o.MaxSites, DemoURL: o.demoHref()})
 	return b.Bytes(), err
 }
+
+// demoHref points the demo link straight at the app: "/#/…" on this host
+// would only change the fragment of the landing page and rely on a script to
+// forward it.
+func (o Options) demoHref() string { return strings.Replace(o.DemoURL, "/#/", "/app#/", 1) }
 
 func (o Options) base() string { return strings.TrimRight(o.BaseURL, "/") + "/" }
 

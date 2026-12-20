@@ -98,7 +98,7 @@ footer a{color:inherit;text-decoration:underline}
   <p class="lead">fastanalytics compte vos visites sans rien stocker sur le navigateur de vos visiteurs et sans jamais écrire leur adresse IP. Un script de moins de 1 Ko, des chiffres en temps réel, une carte du monde.</p>
   <div class="cta">
     <a class="btn primary" href="/app#/login">Se connecter</a>
-    {{if .DemoURL}}<a class="btn" data-demo href="{{.DemoURL}}">Voir la démo</a>{{end}}
+    {{if .DemoURL}}<a class="btn" data-demo href="{{.DemoURL}}" target="_blank" rel="noopener">Voir la démo</a>{{end}}
     <a class="btn" href="#options">{{if .Cloud}}Auto-héberger ou utiliser en ligne{{else}}Auto-héberger{{end}}</a>
   </div>
   <pre class="tag" aria-label="Exemple de balise de collecte">&lt;script <b>defer</b> data-domain="<b>exemple.com</b>" src="{{.BaseURL}}a.js"&gt;&lt;/script&gt;</pre>

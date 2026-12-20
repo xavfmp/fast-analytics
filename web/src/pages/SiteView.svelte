@@ -20,12 +20,20 @@
   import { parseFilters, withFilter, type Filters } from '../lib/filters';
   import { formatNumber } from '../lib/format';
   import { TABS, hrefFor, type Tab } from '../lib/nav';
+  import { availablePeriods } from '../lib/period';
   import { period, route } from '../lib/store';
 
   let { source, tab }: { source: Source; tab: Tab } = $props();
 
   let site = $state<{ domain: string; timezone: string } | null>(null);
   let online = $state<number | null>(null);
+  let retention = $state(12);
+  const periods = $derived(availablePeriods(retention));
+  $effect(() => {
+    get<{ retention_months: number }>('/api/config').then((c) => { retention = c.retention_months; }).catch(() => {});
+  });
+  // A remembered multi-year choice falls back to 12 months if the retention shrank.
+  $effect(() => { if (!periods.some((p) => p.key === $period)) period.set('12m'); });
 
   const filters = $derived(parseFilters($route.query.get('filters') ?? ''));
   const ICONS = { overview: LayoutDashboard, live: Radio, pages: FileText, sources: Link, locations: Globe, devices: Monitor, settings: Settings };
@@ -76,7 +84,7 @@
         </p>
       </div>
     </div>
-    {#if tab !== 'settings' && tab !== 'live'}<PeriodPicker value={$period} onchange={(k) => period.set(k)} />{/if}
+    {#if tab !== 'settings' && tab !== 'live'}<PeriodPicker {periods} value={$period} onchange={(k) => period.set(k)} />{/if}
   </header>
 
   <Tabs items={tabItems} active={tab} />

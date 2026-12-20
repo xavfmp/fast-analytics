@@ -43,6 +43,9 @@ describe('niceTicks', () => {
 });
 
 describe('formatBucket', () => {
+  it('monthly axis labels carry the year, so multi-year ranges stay readable', () => {
+    expect(formatBucket(new Date(Date.UTC(2024, 7, 15)), 'month', 'UTC')).toMatch(/août.*24/);
+  });
   it('uses the site timezone', () => {
     const d = new Date('2026-12-01T23:30:00Z');
     expect(formatBucket(d, 'day', 'Pacific/Auckland')).toContain('2');

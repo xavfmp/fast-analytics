@@ -50,7 +50,7 @@ export type Interval = '15min' | 'hour' | 'day' | 'week' | 'month';
 export function formatBucket(d: Date, interval: Interval, tz: string, long = false): string {
   const opt: Intl.DateTimeFormatOptions = { timeZone: tz };
   if (interval === 'hour' || interval === '15min') Object.assign(opt, long ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' });
-  else if (interval === 'month') Object.assign(opt, long ? { month: 'long', year: 'numeric' } : { month: 'short' });
+  else if (interval === 'month') Object.assign(opt, long ? { month: 'long', year: 'numeric' } : { month: 'short', year: '2-digit' });
   else Object.assign(opt, long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
   return new Intl.DateTimeFormat('fr-FR', opt).format(d);
 }

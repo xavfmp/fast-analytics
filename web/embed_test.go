@@ -158,10 +158,15 @@ func TestDemoButtonOnlyWhenConfigured(t *testing.T) {
 		t.Fatal("no demo configured: no button")
 	}
 	b := serve(Options{DemoURL: "https://stats.example.org/#/public/tok"}, "/", false, "GET").Body.String()
-	for _, want := range []string{"data-demo", "Voir la démo", `href="https://stats.example.org/#/public/tok"`} {
+	// The link goes straight to the app (no landing-page redirect needed) and
+	// opens in a new tab.
+	for _, want := range []string{"data-demo", "Voir la démo", `href="https://stats.example.org/app#/public/tok"`, `target="_blank"`, `rel="noopener"`} {
 		if !strings.Contains(b, want) {
 			t.Fatalf("missing %q", want)
 		}
+	}
+	if strings.Contains(b, `href="https://stats.example.org/#/public/tok"`) {
+		t.Fatal("the demo link must not go through the landing page")
 	}
 }
 

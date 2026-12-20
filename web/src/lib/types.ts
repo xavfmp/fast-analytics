@@ -11,6 +11,6 @@ export interface SummaryRes {
   previous: { visitors: number; views: number };
 }
 export interface Row { value: string; label?: string; visitors: number; views: number }
-export type PeriodKey = 'today' | '7d' | '30d' | '90d' | '12m';
+export type PeriodKey = 'today' | '7d' | '30d' | '90d' | '12m' | '24m' | '36m' | '60m';
 export interface Range { from: Date; to: Date; interval: Interval }
 export interface City { country: string; city: string; lat: number; lon: number; visitors: number; views: number }

@@ -30,7 +30,7 @@ export function toggleTheme() {
   localStorage.setItem('fa-theme', next);
 }
 
-const PERIOD_KEYS: PeriodKey[] = ['today', '7d', '30d', '90d', '12m'];
+const PERIOD_KEYS: PeriodKey[] = ['today', '7d', '30d', '90d', '12m', '24m', '36m', '60m'];
 function savedPeriod(): PeriodKey {
   const v = typeof localStorage === 'undefined' ? null : localStorage.getItem('fa-period');
   return PERIOD_KEYS.includes(v as PeriodKey) ? (v as PeriodKey) : '30d';

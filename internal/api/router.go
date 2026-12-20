@@ -3,6 +3,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/netip"
 	"time"
@@ -29,6 +30,8 @@ type Deps struct {
 	MaxSites int
 	// Stats serves the analytics queries.
 	Stats StatsStore
+	// RetentionMonths is how long raw hits are kept; the UI offers periods up to it.
+	RetentionMonths int
 }
 
 type StatsStore interface {
@@ -57,5 +60,9 @@ func NewRouter(d Deps) http.Handler {
 	s.registerAdmin(mux)
 	s.registerSites(mux)
 	s.registerStats(mux)
+	mux.HandleFunc("GET /api/config", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]int{"retention_months": s.RetentionMonths})
+	})
 	return auth.Middleware(d.Auth)(mux)
 }

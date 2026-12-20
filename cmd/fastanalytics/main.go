@@ -102,7 +102,7 @@ func serve(cfg config.Config) error {
 		pk = nil
 	}
 	mux := http.NewServeMux()
-	mux.Handle("/api/", api.NewRouter(api.Deps{Meta: mdb, Auth: authSvc, BaseURL: cfg.BaseURL, Trusted: cfg.TrustedProxies, Passkeys: pk, MaxSites: cfg.MaxSites,
+	mux.Handle("/api/", api.NewRouter(api.Deps{Meta: mdb, Auth: authSvc, BaseURL: cfg.BaseURL, Trusted: cfg.TrustedProxies, Passkeys: pk, MaxSites: cfg.MaxSites, RetentionMonths: cfg.RetentionMonths,
 		Hits: hdb, Stats: hdb, OnSitesChanged: func() {
 			if err := ch.RefreshSites(context.Background()); err != nil {
 				log.Printf("refresh sites: %v", err)

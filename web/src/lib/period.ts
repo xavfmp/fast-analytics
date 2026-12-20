@@ -6,7 +6,17 @@ export const PERIODS: { key: PeriodKey; label: string }[] = [
   { key: '30d', label: '30 jours' },
   { key: '90d', label: '90 jours' },
   { key: '12m', label: '12 mois' },
+  { key: '24m', label: '2 ans' },
+  { key: '36m', label: '3 ans' },
+  { key: '60m', label: '5 ans' },
 ];
+
+const MONTHS: Partial<Record<PeriodKey, number>> = { '12m': 12, '24m': 24, '36m': 36, '60m': 60 };
+
+/** Presets that fit within the server's raw-data retention (12 months at least). */
+export function availablePeriods(retentionMonths: number) {
+  return PERIODS.filter((p) => (MONTHS[p.key] ?? 0) <= Math.max(12, retentionMonths));
+}
 
 /** Range of a preset ending now. Days start at local midnight; the server buckets in the site's timezone. */
 export function computeRange(key: PeriodKey, now = new Date()): Range {
@@ -17,6 +27,6 @@ export function computeRange(key: PeriodKey, now = new Date()): Range {
     case '7d': return { from: daysAgo(6), to: now, interval: 'day' };
     case '30d': return { from: daysAgo(29), to: now, interval: 'day' };
     case '90d': return { from: daysAgo(89), to: now, interval: 'week' };
-    default: return { from: new Date(now.getFullYear(), now.getMonth() - 11, 1), to: now, interval: 'month' };
+    default: return { from: new Date(now.getFullYear(), now.getMonth() - ((MONTHS[key] ?? 12) - 1), 1), to: now, interval: 'month' };
   }
 }
