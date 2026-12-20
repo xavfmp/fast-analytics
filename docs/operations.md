@@ -67,6 +67,22 @@ la liste est intégrée (`internal/auth/disposable.go`) et ne peut pas tout couv
 ouverte crée le compte immédiatement (toujours avec le refus des adresses jetables). Les inscriptions par
 invitation ne demandent pas de confirmation.
 
+## Journaux internes de ClickHouse
+
+ClickHouse écrit par défaut des journaux très volumineux dans ses propres tables `system.*` (`text_log`,
+`trace_log`, `metric_log`…) : plusieurs centaines de Mo en quelques heures, bien plus que les données
+d'analyse. `clickhouse/logs.xml`, monté par `docker-compose.yml`, les désactive et ne garde que
+`system.query_log` pendant 3 jours. Sur une installation existante, supprimez en une fois les tables
+devenues inutiles après le redémarrage :
+
+```bash
+for t in text_log trace_log processors_profile_log metric_log asynchronous_metric_log part_log \
+         query_views_log query_thread_log query_metric_log latency_log error_log \
+         opentelemetry_span_log session_log asynchronous_insert_log; do
+  docker compose exec -T clickhouse sh -c "clickhouse-client --user \$CLICKHOUSE_USER --password \$CLICKHOUSE_PASSWORD -q 'DROP TABLE IF EXISTS system.$t SYNC'"
+done
+```
+
 ## Santé
 
 `GET /healthz` renvoie `{"status":"ok","dropped":0}` ; `status` devient `degraded` (code HTTP 503) si ClickHouse ne répond plus ; un échec d'insertion est indiqué dans `last_insert_error` ; `dropped` compte les hits perdus parce que le tampon était plein. Le collecteur ne bloque jamais le site mesuré : en cas de panne il jette et compte.
@@ -79,3 +95,26 @@ invitation ne demandent pas de confirmation.
 - **Reconnaissance des appareils** : les expressions viennent d'un instantané de Device Detector datant de 2020 ; les appareils récents peuvent être classés « inconnu ». Un navigateur bloquant le script n'est pas compté.
 - **Pas de sessions ni de taux de rebond** (choix de conception, pour rester sans cookie).
 - **Rétention** : seules les visites brutes expirent après `FA_RETENTION_MONTHS` ; les cumuls horaires restent.
+
+## Démo publique
+
+Une démo en lecture seule se monte avec un site ordinaire, un lien public et des visites fictives.
+
+1. Dans un compte dédié (pas celui d'un vrai client), créez un site, par exemple `demo.exemple.com`, et notez son numéro (visible dans l'URL du tableau de bord : `#/site/<numéro>`).
+2. Dans *Réglages* du site, cliquez sur « Créer un lien public ». Ce lien, de la forme `https://votre-domaine/#/public/<jeton>`, est la démo : il s'ouvre sans compte.
+3. Remplissez le site de données :
+
+   ```bash
+   script/demo-seed.sh <numéro>
+   ```
+
+   Le script génère environ 60 jours de visites fictives (pages, sources, pays, appareils, événements) calculées à partir de l'heure courante. Il **efface d'abord toutes les données du site indiqué** : ne le lancez jamais sur un vrai site.
+4. Les données se périment (la vue « Live » se vide en quelques minutes, la courbe s'arrête hier). Relancez le script régulièrement, par exemple toutes les heures avec cron :
+
+   ```cron
+   7 * * * * cd /opt/fastanalytics && script/demo-seed.sh <numéro> >/dev/null 2>&1
+   ```
+
+Pour afficher un bouton « Voir la démo » sur la page d'accueil, renseignez le lien public dans `.env` : `FA_DEMO_URL=https://votre-domaine/#/public/<jeton>`, puis relancez l'application.
+
+Les visites fictives restent attachées à ce seul site : elles n'apparaissent dans aucun autre compte. Pour retirer la démo, supprimez le site depuis ses réglages.

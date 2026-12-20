@@ -16,6 +16,7 @@ type Options struct {
 	BaseURL       string // public URL of the instance
 	Registration  string // invite | open | closed
 	MaxSites      int    // per-account site limit, 0 = unlimited
+	DemoURL       string // optional link to a public demo dashboard
 	SessionCookie string // cookie that marks a (possibly stale) signed-in browser
 }
 
@@ -23,13 +24,14 @@ type landingData struct {
 	BaseURL  string // always ends with "/"
 	Cloud    bool   // sign-ups are open: show the hosted offer
 	MaxSites int
+	DemoURL  string // empty: no demo button
 }
 
 var landingTmpl = template.Must(template.New("landing").Parse(landingSrc))
 
 func (o Options) landingHTML() ([]byte, error) {
 	var b bytes.Buffer
-	err := landingTmpl.Execute(&b, landingData{BaseURL: o.base(), Cloud: o.Registration == "open", MaxSites: o.MaxSites})
+	err := landingTmpl.Execute(&b, landingData{BaseURL: o.base(), Cloud: o.Registration == "open", MaxSites: o.MaxSites, DemoURL: o.DemoURL})
 	return b.Bytes(), err
 }
 

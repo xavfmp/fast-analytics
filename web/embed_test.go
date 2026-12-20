@@ -143,3 +143,24 @@ func TestLandingMentionsGDPRInEveryMode(t *testing.T) {
 		}
 	}
 }
+
+func TestLandingLinksToTheRepository(t *testing.T) {
+	for _, reg := range []string{"open", "invite", "closed"} {
+		b := serve(Options{Registration: reg}, "/", false, "GET").Body.String()
+		if !strings.Contains(b, `href="https://github.com/xavfmp/fast-analytics"`) || !strings.Contains(b, `aria-label="Code source sur GitHub"`) {
+			t.Fatalf("%s: missing GitHub link", reg)
+		}
+	}
+}
+
+func TestDemoButtonOnlyWhenConfigured(t *testing.T) {
+	if b := serve(Options{}, "/", false, "GET").Body.String(); strings.Contains(b, "Voir la démo") {
+		t.Fatal("no demo configured: no button")
+	}
+	b := serve(Options{DemoURL: "https://stats.example.org/#/public/tok"}, "/", false, "GET").Body.String()
+	for _, want := range []string{"data-demo", "Voir la démo", `href="https://stats.example.org/#/public/tok"`} {
+		if !strings.Contains(b, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+}

@@ -14,6 +14,7 @@ services:
       FA_TRUSTED_PROXIES: ${FA_TRUSTED_PROXIES:-}
       FA_REGISTRATION: ${FA_REGISTRATION:-invite}
       FA_MAX_SITES: ${FA_MAX_SITES:-0}
+      FA_DEMO_URL: ${FA_DEMO_URL:-}
       FA_RETENTION_MONTHS: ${FA_RETENTION_MONTHS:-12}
       FA_GEO_AUTO_UPDATE: ${FA_GEO_AUTO_UPDATE:-true}
       FA_SMTP_HOST: ${FA_SMTP_HOST:-}
@@ -39,6 +40,7 @@ services:
       - "127.0.0.1:8123:8123"
     volumes:
       - ch-data:/var/lib/clickhouse
+      - ./clickhouse/logs.xml:/etc/clickhouse-server/config.d/logs.xml:ro
     ulimits:
       nofile: { soft: 262144, hard: 262144 }
     healthcheck:

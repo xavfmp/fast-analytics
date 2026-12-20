@@ -81,3 +81,18 @@ func TestLoadMaxSites(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadDemoURL(t *testing.T) {
+	c, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x", "FA_DEMO_URL": " https://s.example.org/#/public/abc "}))
+	if err != nil || c.DemoURL != "https://s.example.org/#/public/abc" {
+		t.Fatalf("%v %q", err, c.DemoURL)
+	}
+	if c, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x"})); err != nil || c.DemoURL != "" {
+		t.Fatalf("default: %v %q", err, c.DemoURL)
+	}
+	for _, bad := range []string{"javascript:alert(1)", "demo.example.org", "/relative"} {
+		if _, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x", "FA_DEMO_URL": bad})); err == nil {
+			t.Fatalf("%q accepted", bad)
+		}
+	}
+}

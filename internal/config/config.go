@@ -26,6 +26,7 @@ type Config struct {
 	TrustedProxies  []netip.Prefix
 	Registration    string // invite | open | closed
 	MaxSites        int    // per-account site limit, 0 = unlimited
+	DemoURL         string // optional public demo link shown on the landing page
 	RetentionMonths int
 	GeoAutoUpdate   bool
 }
@@ -67,6 +68,12 @@ func Load(getenv func(string) string) (Config, error) {
 			return c, fmt.Errorf("FA_MAX_SITES must be a non-negative integer, got %q", v)
 		}
 		c.MaxSites = n
+	}
+	if v := strings.TrimSpace(getenv("FA_DEMO_URL")); v != "" {
+		if !strings.HasPrefix(v, "https://") && !strings.HasPrefix(v, "http://") {
+			return c, fmt.Errorf("FA_DEMO_URL must start with http:// or https://, got %q", v)
+		}
+		c.DemoURL = v
 	}
 	if v := strings.TrimSpace(getenv("FA_GEO_AUTO_UPDATE")); v != "" {
 		b, err := strconv.ParseBool(v)

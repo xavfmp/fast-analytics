@@ -74,6 +74,7 @@ dd{margin:0;color:var(--ink-2);font-size:15.5px}
 .way ul{margin:0 0 20px;padding-left:20px;color:var(--ink-2)}
 .pill{display:inline-block;font-size:13px;font-weight:600;color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent);padding:2px 10px;border-radius:99px;margin-bottom:10px}
 .rgpd{margin:26px 0 0;padding:16px 20px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--ink-2);font-size:15.5px}.rgpd strong{color:var(--ink)}
+.gh{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;color:var(--ink-2)}.gh:hover{background:var(--surface-2);color:var(--ink);text-decoration:none}
 footer{margin-top:80px;border-top:1px solid var(--border);padding:28px 0 36px;font-size:13.5px;color:var(--ink-3);display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
 footer a{color:inherit;text-decoration:underline}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--border)}.split{grid-template-columns:1fr}.rows+.rows{border-left:0;border-top:1px solid var(--border)}dl{grid-template-columns:1fr}.hero{padding-top:36px}.way{padding:22px}}
@@ -86,6 +87,7 @@ footer a{color:inherit;text-decoration:underline}
 <header>
   <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 22l7-8 5 5 8-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fastanalytics</span></a>
   <span class="sp"></span>
+  <a class="gh" href="https://github.com/xavfmp/fast-analytics" rel="noopener" aria-label="Code source sur GitHub" title="Code source sur GitHub"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <a class="btn{{if not .Cloud}} primary{{end}}" href="/app#/login">Se connecter</a>
   {{if .Cloud}}<a class="btn primary" href="/app#/register">Créer un compte</a>{{end}}
 </header>
@@ -96,6 +98,7 @@ footer a{color:inherit;text-decoration:underline}
   <p class="lead">fastanalytics compte vos visites sans rien stocker sur le navigateur de vos visiteurs et sans jamais écrire leur adresse IP. Un script de moins de 1 Ko, des chiffres en temps réel, une carte du monde.</p>
   <div class="cta">
     <a class="btn primary" href="/app#/login">Se connecter</a>
+    {{if .DemoURL}}<a class="btn" data-demo href="{{.DemoURL}}">Voir la démo</a>{{end}}
     <a class="btn" href="#options">{{if .Cloud}}Auto-héberger ou utiliser en ligne{{else}}Auto-héberger{{end}}</a>
   </div>
   <pre class="tag" aria-label="Exemple de balise de collecte">&lt;script <b>defer</b> data-domain="<b>exemple.com</b>" src="{{.BaseURL}}a.js"&gt;&lt;/script&gt;</pre>
@@ -180,7 +183,7 @@ footer a{color:inherit;text-decoration:underline}
 
 <footer>
   <span>Aucun cookie, aucune IP stockée.</span>
-  <span><a href="/app#/login">Se connecter</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
+  <span><a href="/app#/login">Se connecter</a> · <a href="https://github.com/xavfmp/fast-analytics" rel="noopener">Code source</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
 </footer>
 </div>
 </body>
