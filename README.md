@@ -2,12 +2,26 @@
 
 Analytique web auto-hébergée, légère et respectueuse de la vie privée : une alternative simple à Matomo.
 
+*Self-hosted, cookieless web analytics in a single Go binary, backed by ClickHouse. No cookies, no stored IP addresses.*
+
+[![Licence AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
+[![Image Docker](https://img.shields.io/docker/v/xjulie92400/fastanalytics?label=docker&sort=semver)](https://hub.docker.com/r/xjulie92400/fastanalytics)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.jpg">
+  <img alt="Tableau de bord fastanalytics : visiteurs, pages vues, évolution, pages, sources et pays" src="docs/screenshots/dashboard-light.jpg">
+</picture>
+
+Essayez-le sans rien installer : l'offre cloud est **gratuite jusqu'à 5 sites** sur [fastanalytics.xj1.fr](https://fastanalytics.xj1.fr).
+
 - **Sans cookie, sans stockage navigateur.** L'adresse IP n'est jamais écrite sur disque ; le visiteur est un condensé qui change chaque jour.
 - **Script de collecte de moins de 1 Ko**, qui respecte « Do Not Track » et Global Privacy Control.
 - **Multi-comptes** : chaque compte gère ses propres sites ; lien public en lecture seule par site ; jetons d'API.
 - **Interface moderne** (Svelte, thème clair/sombre, mobile) embarquée dans un seul binaire Go.
 - **Géolocalisation locale** (ville, région, pays, FAI) avec DB-IP Lite, détection des navigateurs/systèmes/appareils et des robots, sans service tiers.
 - Stockage : **ClickHouse** pour les visites (cumuls horaires par vues matérialisées), **SQLite** pour les comptes et les sites.
+
+![Carte de chaleur des visiteurs par ville](docs/screenshots/map-dark.jpg)
 
 Pas de notion de session ni de taux de rebond : ce sont des mesures qui exigent un identifiant persistant.
 
