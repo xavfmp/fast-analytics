@@ -1,0 +1,4 @@
+The files under regexes/ come from the Matomo Device Detector project
+(https://github.com/matomo-org/device-detector), licensed under LGPL-3.0,
+as packaged by github.com/gamebtc/devicedetector (MIT, see LICENSE-devicedetector).
+They are used unmodified as data.

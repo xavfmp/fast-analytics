@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr" data-landing>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fastanalytics : statistiques de visite sans cookie, auto-hébergées</title>
+<meta name="description" content="Mesurez l'audience de vos sites sans cookie, sans bandeau de consentement et sans stocker d'adresse IP. Un script de moins de 1 Ko, temps réel, carte, API. À héberger vous-même{{if .Cloud}} ou à utiliser en ligne{{end}}.">
+<link rel="canonical" href="{{.BaseURL}}">
+<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="fastanalytics">
+<meta property="og:title" content="fastanalytics : statistiques de visite sans cookie">
+<meta property="og:description" content="Audience de vos sites sans cookie, sans bandeau de consentement, sans adresse IP stockée.">
+<meta property="og:url" content="{{.BaseURL}}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e6ad2'/%3E%3Cpath d='M6 22l7-8 5 5 8-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"fastanalytics","applicationCategory":"BusinessApplication","operatingSystem":"Linux","url":{{.BaseURL}},"description":"Analytique web sans cookie, auto-hébergée."{{if .Cloud}},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}{{end}}}
+</script>
+<script>if(/^#\/./.test(location.hash))location.replace("/app"+location.search+location.hash)</script>
+<style>
+:root{--page:#fbfbfc;--surface:#fff;--surface-2:#f5f5f7;--ink:#1b1b1f;--ink-2:#61616b;--ink-3:#8e8e99;--grid:#ececf0;--border:rgba(20,20,40,.09);--border-strong:rgba(20,20,40,.18);--accent:#5e6ad2;--accent-ink:#fff;--accent-soft:rgba(94,106,210,.12);--up:#11803a;--shadow:0 1px 2px rgba(20,20,40,.06),0 18px 50px -12px rgba(20,20,40,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0e;--surface:#131317;--surface-2:#1a1a20;--ink:#ececf1;--ink-2:#9b9ba8;--ink-3:#6c6c79;--grid:#23232b;--border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.16);--accent:#7c87f0;--accent-ink:#0b0b0e;--accent-soft:rgba(124,135,240,.16);--up:#4cc27a;--shadow:0 1px 2px rgba(0,0,0,.5),0 18px 50px -12px rgba(0,0,0,.7);color-scheme:dark}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:10px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.02em;color:var(--ink)}.brand:hover{text-decoration:none}
+.sp{flex:1}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:14.5px;font-weight:560;cursor:pointer}
+.btn:hover{text-decoration:none;background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.hero{padding:56px 0 40px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.04;letter-spacing:-.035em;margin:0;font-weight:720}
+.lead{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);margin:22px 0 30px;line-height:1.55}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.tag{margin:34px 0 0;max-width:100%;overflow-x:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2);white-space:pre}
+.tag b{color:var(--ink);font-weight:600}
+.tagcap{font-size:13.5px;color:var(--ink-3);margin:8px 0 0}
+.shot{margin:44px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--ink-3)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+.bar span{margin-left:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr)}
+.kpi{padding:18px 20px;border-right:1px solid var(--border)}.kpi:last-child{border-right:0}
+.kpi small{display:block;color:var(--ink-3);font-size:13px}
+.kpi strong{display:block;font-size:26px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi em{font-style:normal;font-size:13px;color:var(--up)}
+.chart{padding:8px 20px 6px;border-top:1px solid var(--border)}
+.chart svg{display:block;width:100%;height:auto}
+.split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
+.rows{padding:16px 20px}.rows+.rows{border-left:1px solid var(--border)}
+.rows h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.row{position:relative;display:flex;justify-content:space-between;gap:12px;padding:6px 8px;font-size:14px;font-variant-numeric:tabular-nums}
+.row::before{content:"";position:absolute;inset:2px 0;width:var(--w);background:var(--accent-soft);border-radius:6px;z-index:0}
+.row span{position:relative;z-index:1}
+.note{font-size:12.5px;color:var(--ink-3);text-align:right;padding:8px 20px 12px;margin:0}
+section{padding:72px 0 0}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;line-height:1.15;margin:0 0 14px}
+.intro{color:var(--ink-2);margin:0 0 34px}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
+dl div{padding:20px 0;border-top:1px solid var(--border)}
+dt{font-weight:650;letter-spacing:-.01em;margin:0 0 4px}
+dd{margin:0;color:var(--ink-2);font-size:15.5px}
+.ways{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.way{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px}
+.way h3{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+.way p{margin:0 0 16px;color:var(--ink-2)}
+.way pre{margin:0 0 18px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink)}
+.way ul{margin:0 0 20px;padding-left:20px;color:var(--ink-2)}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent);padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.rgpd{margin:26px 0 0;padding:16px 20px;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--ink-2);font-size:15.5px}.rgpd strong{color:var(--ink)}
+footer{margin-top:80px;border-top:1px solid var(--border);padding:28px 0 36px;font-size:13.5px;color:var(--ink-3);display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:inherit;text-decoration:underline}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--border)}.split{grid-template-columns:1fr}.rows+.rows{border-left:0;border-top:1px solid var(--border)}dl{grid-template-columns:1fr}.hero{padding-top:36px}.way{padding:22px}}
+@media (max-width:480px){header .btn{padding:8px 12px;font-size:14px}.brand span{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 22l7-8 5 5 8-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fastanalytics</span></a>
+  <span class="sp"></span>
+  <a class="btn{{if not .Cloud}} primary{{end}}" href="/app#/login">Se connecter</a>
+  {{if .Cloud}}<a class="btn primary" href="/app#/register">Créer un compte</a>{{end}}
+</header>
+
+<main>
+<div class="hero">
+  <h1>Les statistiques de vos sites, sans cookie ni bandeau.</h1>
+  <p class="lead">fastanalytics compte vos visites sans rien stocker sur le navigateur de vos visiteurs et sans jamais écrire leur adresse IP. Un script de moins de 1 Ko, des chiffres en temps réel, une carte du monde.</p>
+  <div class="cta">
+    <a class="btn primary" href="/app#/login">Se connecter</a>
+    <a class="btn" href="#options">{{if .Cloud}}Auto-héberger ou utiliser en ligne{{else}}Auto-héberger{{end}}</a>
+  </div>
+  <pre class="tag" aria-label="Exemple de balise de collecte">&lt;script <b>defer</b> data-domain="<b>exemple.com</b>" src="{{.BaseURL}}a.js"&gt;&lt;/script&gt;</pre>
+  <p class="tagcap">Une ligne dans le &lt;head&gt; de vos pages, c'est tout.</p>
+
+  <div class="shot" role="img" aria-label="Aperçu du tableau de bord : visiteurs, pages vues, évolution sur 30 jours, pages les plus vues et pays">
+    <div class="bar"><i></i><i></i><i></i><span>exemple.com · 30 derniers jours</span></div>
+    <div class="kpis">
+      <div class="kpi"><small>Visiteurs</small><strong>12 480</strong><em>+8,2 %</em></div>
+      <div class="kpi"><small>Nouveaux visiteurs</small><strong>9 316</strong><em>+11,4 %</em></div>
+      <div class="kpi"><small>Pages vues</small><strong>31 902</strong><em>+5,9 %</em></div>
+      <div class="kpi"><small>Pages par visite</small><strong>2,6</strong><em>+0,1</em></div>
+    </div>
+    <div class="chart"><svg viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="var(--grid)" stroke-width="1"><path d="M0 45H640M0 90H640M0 135H640" vector-effect="non-scaling-stroke"/></g>
+      <path d="M0.0 142.0 L22.1 99.3 L44.1 104.9 L66.2 128.5 L88.3 137.0 L110.3 148.3 L132.4 157.1 L154.5 125.8 L176.6 76.9 L198.6 72.7 L220.7 104.9 L242.8 121.0 L264.8 121.7 L286.9 125.6 L309.0 106.2 L331.0 59.2 L353.1 42.5 L375.2 76.1 L397.2 104.3 L419.3 100.5 L441.4 93.6 L463.4 81.4 L485.5 43.4 L507.6 17.2 L529.7 44.2 L551.7 83.6 L573.8 83.5 L595.9 64.3 L617.9 51.7 L640.0 26.0 L640 180 L0 180 Z" fill="var(--accent)" opacity=".14"/>
+      <path d="M0.0 142.0 L22.1 99.3 L44.1 104.9 L66.2 128.5 L88.3 137.0 L110.3 148.3 L132.4 157.1 L154.5 125.8 L176.6 76.9 L198.6 72.7 L220.7 104.9 L242.8 121.0 L264.8 121.7 L286.9 125.6 L309.0 106.2 L331.0 59.2 L353.1 42.5 L375.2 76.1 L397.2 104.3 L419.3 100.5 L441.4 93.6 L463.4 81.4 L485.5 43.4 L507.6 17.2 L529.7 44.2 L551.7 83.6 L573.8 83.5 L595.9 64.3 L617.9 51.7 L640.0 26.0" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg></div>
+    <div class="split">
+      <div class="rows"><h3>Pages les plus vues</h3>
+        <div class="row" style="--w:100%"><span>/</span><span>9 840</span></div>
+        <div class="row" style="--w:62%"><span>/blog/cookieless</span><span>6 120</span></div>
+        <div class="row" style="--w:41%"><span>/tarifs</span><span>4 060</span></div>
+        <div class="row" style="--w:24%"><span>/contact</span><span>2 390</span></div>
+      </div>
+      <div class="rows"><h3>Pays</h3>
+        <div class="row" style="--w:100%"><span>France</span><span>7 210</span></div>
+        <div class="row" style="--w:34%"><span>Belgique</span><span>2 470</span></div>
+        <div class="row" style="--w:27%"><span>Canada</span><span>1 950</span></div>
+        <div class="row" style="--w:18%"><span>Suisse</span><span>1 310</span></div>
+      </div>
+    </div>
+    <p class="note">Données d'exemple</p>
+  </div>
+</div>
+
+<section>
+  <h2>Respecter vos visiteurs, par construction</h2>
+  <p class="intro">Il n'y a pas de réglage à activer : l'outil ne sait tout simplement pas suivre une personne d'un jour à l'autre.</p>
+  <dl>
+    <div><dt>Aucun cookie, aucun stockage navigateur</dt><dd>Rien n'est déposé chez le visiteur : pas de bandeau de consentement à afficher.</dd></div>
+    <div><dt>Adresse IP jamais écrite sur disque</dt><dd>Elle sert un instant à reconnaître le pays et la ville, puis elle est oubliée.</dd></div>
+    <div><dt>Un visiteur change chaque jour</dt><dd>Il est reconnu par un condensé qui est renouvelé tous les jours : on compte des visites, pas des personnes.</dd></div>
+    <div><dt>Do Not Track et Global Privacy Control</dt><dd>Ces signaux du navigateur sont respectés par le script de collecte.</dd></div>
+  </dl>
+  <p class="rgpd" data-rgpd><strong>Pensé pour le RGPD.</strong> Sans cookie, sans adresse IP conservée et sans identifiant qui suive un visiteur d'un jour à l'autre, il n'y a presque rien à protéger ni à déclarer. Chaque organisation reste responsable de sa conformité : vérifiez les règles qui s'appliquent à votre situation.</p>
+</section>
+
+<section>
+  <h2>Ce que vous voyez</h2>
+  <p class="intro">Un tableau de bord rapide, pensé pour répondre en quelques secondes à « qu'est-ce qui se passe sur mon site ? ».</p>
+  <dl>
+    <div><dt>Temps réel</dt><dd>Les visiteurs en ligne maintenant, les pages ouvertes et leur provenance, sur une carte animée.</dd></div>
+    <div><dt>Localisation</dt><dd>Pays, régions et villes, avec une carte de chaleur. La base de géolocalisation est locale, sans service tiers.</dd></div>
+    <div><dt>Sources et pages</dt><dd>D'où viennent vos visiteurs (sites, campagnes UTM), quelles pages ils lisent, avec quel navigateur et quel appareil. Les robots sont écartés.</dd></div>
+    <div><dt>API et partage</dt><dd>Jetons d'API documentés, et lien public en lecture seule pour montrer les chiffres d'un site sans donner de compte.</dd></div>
+    <div><dt>Plusieurs sites, plusieurs comptes</dt><dd>Chaque compte gère ses propres sites. Connexion par mot de passe, double authentification ou passkey.</dd></div>
+    <div><dt>Thème clair et sombre</dt><dd>Interface rapide, qui s'adapte au mobile.</dd></div>
+  </dl>
+</section>
+
+<section id="options">
+  <h2>{{if .Cloud}}Deux façons de l'utiliser{{else}}Installez-le chez vous{{end}}</h2>
+  <p class="intro">{{if .Cloud}}Gardez la main sur vos données en l'hébergeant vous-même, ou utilisez le service en ligne pour ne rien installer.{{else}}Un seul binaire Go avec l'interface embarquée, ClickHouse pour les visites et SQLite pour les comptes.{{end}}</p>
+  <div class="ways">
+    <div class="way" data-selfhost>
+      <h3>Auto-hébergé</h3>
+      <p>Un seul binaire Go avec l'interface embarquée, ClickHouse pour les visites et SQLite pour les comptes. Vos données restent chez vous.</p>
+      <pre>docker compose up -d --build</pre>
+      <ul><li>Aucune limite de sites ni de visites</li><li>Mises à jour et sauvegardes sous votre contrôle</li></ul>
+    </div>
+    {{if .Cloud}}<div class="way" data-cloud>
+      <span class="pill">Gratuit{{if .MaxSites}} jusqu'à {{.MaxSites}} sites{{end}}</span>
+      <h3>En ligne</h3>
+      <p>Créez un compte sur cette instance : rien à installer ni à maintenir, vous collez simplement le script sur vos pages.</p>
+      <ul><li>Mêmes fonctionnalités que la version auto-hébergée</li><li>{{if .MaxSites}}Jusqu'à {{.MaxSites}} sites par compte{{else}}Sites illimités{{end}}</li></ul>
+      <a class="btn primary" href="/app#/register">Créer un compte</a>
+    </div>{{end}}
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Aucun cookie, aucune IP stockée.</span>
+  <span><a href="/app#/login">Se connecter</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
+</footer>
+</div>
+</body>
+</html>

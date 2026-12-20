@@ -1,0 +1,145 @@
+package web
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func serve(o Options, path string, cookie bool, method string) *httptest.ResponseRecorder {
+	if o.BaseURL == "" {
+		o.BaseURL = "https://stats.example.org"
+	}
+	if o.Registration == "" {
+		o.Registration = "invite"
+	}
+	r := httptest.NewRequest(method, path, nil)
+	if cookie {
+		r.AddCookie(&http.Cookie{Name: "fa_session", Value: "stale"})
+	}
+	w := httptest.NewRecorder()
+	Handler(o).ServeHTTP(w, r)
+	return w
+}
+
+func get(path string) *httptest.ResponseRecorder { return serve(Options{}, path, true, "GET") }
+
+func TestAPIPathsAreNeverServedByTheUI(t *testing.T) {
+	if w := get("/api/nope"); w.Code != http.StatusNotFound {
+		t.Fatalf("got %d", w.Code)
+	}
+}
+
+func TestMissingAssetIs404(t *testing.T) {
+	if w := get("/assets/missing.js"); w.Code != http.StatusNotFound {
+		t.Fatalf("got %d", w.Code)
+	}
+}
+
+func TestRootWithSessionCookieServesTheApp(t *testing.T) {
+	w := get("/")
+	if w.Code != http.StatusOK && w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("got %d", w.Code)
+	}
+	if strings.Contains(w.Body.String(), "data-landing") {
+		t.Fatal("the landing page must not be shown with a session cookie")
+	}
+	if w.Code == http.StatusOK && w.Header().Get("Cache-Control") != "no-cache" {
+		t.Fatal("index.html must not be cached")
+	}
+	if !strings.Contains(w.Header().Get("Vary"), "Cookie") {
+		t.Fatal("/ must vary on Cookie")
+	}
+}
+
+func TestRootWithoutCookieServesTheLandingPage(t *testing.T) {
+	w := serve(Options{}, "/", false, "GET")
+	b := w.Body.String()
+	if w.Code != 200 || !strings.Contains(w.Header().Get("Content-Type"), "text/html") || !strings.Contains(b, "data-landing") {
+		t.Fatalf("%d %q", w.Code, w.Header().Get("Content-Type"))
+	}
+	if !strings.Contains(w.Header().Get("Vary"), "Cookie") {
+		t.Fatal("/ must vary on Cookie")
+	}
+	if !strings.Contains(b, `<link rel="canonical" href="https://stats.example.org/">`) {
+		t.Fatal("missing canonical")
+	}
+	if !strings.Contains(b, `href="/app#/login"`) {
+		t.Fatal("missing login link")
+	}
+	if !strings.Contains(b, "location.hash") {
+		t.Fatal("old /#/… links must be forwarded to the app")
+	}
+}
+
+func TestIndexHTMLIsNeverTheLandingPage(t *testing.T) {
+	if strings.Contains(serve(Options{}, "/index.html", false, "GET").Body.String(), "data-landing") {
+		t.Fatal("/index.html must be the app")
+	}
+}
+
+func TestHeadRootWorks(t *testing.T) {
+	if w := serve(Options{}, "/", false, "HEAD"); w.Code != 200 || w.Body.Len() != 0 {
+		t.Fatalf("%d %d", w.Code, w.Body.Len())
+	}
+}
+
+func TestInviteAndClosedNeverPromiseTheCloud(t *testing.T) {
+	for _, reg := range []string{"invite", "closed"} {
+		b := serve(Options{Registration: reg, MaxSites: 5}, "/", false, "GET").Body.String()
+		for _, bad := range []string{"Créer un compte", "5 sites", "data-cloud"} {
+			if strings.Contains(b, bad) {
+				t.Fatalf("%s mode shows %q", reg, bad)
+			}
+		}
+		if !strings.Contains(b, "data-selfhost") {
+			t.Fatalf("%s mode lost the self-host option", reg)
+		}
+	}
+}
+
+func TestOpenShowsTheCloudOfferWithTheConfiguredLimit(t *testing.T) {
+	b := serve(Options{Registration: "open", MaxSites: 5}, "/", false, "GET").Body.String()
+	for _, want := range []string{"data-cloud", "Créer un compte", "5 sites", `href="/app#/register"`, "data-selfhost"} {
+		if !strings.Contains(b, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+	if b2 := serve(Options{Registration: "open", MaxSites: 0}, "/", false, "GET").Body.String(); strings.Contains(b2, "jusqu'à") {
+		t.Fatal("an unlimited instance must not advertise a limit")
+	}
+}
+
+func TestBaseURLTrailingSlashAndPath(t *testing.T) {
+	b := serve(Options{BaseURL: "https://x.org/stats/"}, "/", false, "GET").Body.String()
+	if !strings.Contains(b, `href="https://x.org/stats/">`) || strings.Contains(b, "stats//") {
+		t.Fatal("bad canonical")
+	}
+}
+
+func TestRobotsAndSitemap(t *testing.T) {
+	r := serve(Options{}, "/robots.txt", false, "GET")
+	if r.Code != 200 || !strings.Contains(r.Body.String(), "Disallow: /api/") || !strings.Contains(r.Body.String(), "Sitemap: https://stats.example.org/sitemap.xml") {
+		t.Fatalf("%d %s", r.Code, r.Body)
+	}
+	s := serve(Options{}, "/sitemap.xml", false, "GET")
+	if s.Code != 200 || !strings.Contains(s.Body.String(), "<loc>https://stats.example.org/</loc>") || !strings.Contains(s.Header().Get("Content-Type"), "xml") {
+		t.Fatalf("%d %s", s.Code, s.Body)
+	}
+}
+
+func TestAppPathServesTheAppEvenWithoutCookie(t *testing.T) {
+	w := serve(Options{}, "/app", false, "GET")
+	if strings.Contains(w.Body.String(), "data-landing") {
+		t.Fatal("/app must be the app")
+	}
+}
+
+func TestLandingMentionsGDPRInEveryMode(t *testing.T) {
+	for _, reg := range []string{"open", "invite", "closed"} {
+		if !strings.Contains(serve(Options{Registration: reg}, "/", false, "GET").Body.String(), "data-rgpd") {
+			t.Fatalf("%s: missing GDPR note", reg)
+		}
+	}
+}
