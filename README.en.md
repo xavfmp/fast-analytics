@@ -74,6 +74,7 @@ For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` an
 | `FA_REGISTRATION` | `invite` | `invite`, `open` or `closed` |
 | `FA_MAX_SITES` | `0` | maximum sites per account (admins are unlimited); `0` = unlimited |
 | `FA_DEMO_URL` | empty | Public demo link: shows a "Voir la démo" button on the landing page |
+| `FA_SELF_SITE` | empty | Host name of a site of this instance (e.g. `stats.example.org`): adds the tracking tag to the landing page so it measures its own traffic |
 | `FA_RETENTION_MONTHS` | `12` | Retention of raw hits (hourly rollups are kept) |
 | `FA_GEO_AUTO_UPDATE` | `true` | Download/refresh the DB-IP Lite databases monthly |
 

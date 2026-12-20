@@ -81,7 +81,8 @@ footer a{color:inherit;text-decoration:underline}
 @media (max-width:480px){header .btn{padding:8px 12px;font-size:14px}.brand span{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-</head>
+{{if .SelfSite}}<script defer data-domain="{{.SelfSite}}" src="{{.BaseURL}}a.js"></script>
+{{end}}</head>
 <body>
 <div class="wrap">
 <header>

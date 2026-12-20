@@ -117,4 +117,6 @@ Une démo en lecture seule se monte avec un site ordinaire, un lien public et de
 
 Pour afficher un bouton « Voir la démo » sur la page d'accueil, renseignez le lien public dans `.env` : `FA_DEMO_URL=https://votre-domaine/#/public/<jeton>`, puis relancez l'application.
 
+Pour mesurer la fréquentation de la page d'accueil avec l'instance elle-même, créez un site dont le domaine est celui de l'instance, puis renseignez `FA_SELF_SITE=votre-domaine` dans `.env` et relancez l'application. La page d'accueil embarque alors la balise de collecte ; sans cette variable, aucune balise n'est ajoutée.
+
 Les visites fictives restent attachées à ce seul site : elles n'apparaissent dans aucun autre compte. Pour retirer la démo, supprimez le site depuis ses réglages.

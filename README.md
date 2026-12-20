@@ -76,6 +76,7 @@ Pour un déploiement réel, placez un proxy inverse HTTPS devant l'application, 
 | `FA_REGISTRATION` | `invite` | `invite`, `open` ou `closed` |
 | `FA_MAX_SITES` | `0` | nombre maximal de sites par compte (les administrateurs n'ont pas de limite) ; `0` = illimité |
 | `FA_DEMO_URL` | vide | Lien d'une démo publique : affiche un bouton « Voir la démo » sur la page d'accueil |
+| `FA_SELF_SITE` | vide | Nom d'hôte d'un site de cette instance (ex. `stats.example.org`) : ajoute la balise de collecte à la page d'accueil pour mesurer sa fréquentation |
 | `FA_RETENTION_MONTHS` | `12` | Rétention des visites brutes (les cumuls horaires sont conservés) |
 | `FA_GEO_AUTO_UPDATE` | `true` | Télécharge/rafraîchit les bases DB-IP Lite chaque mois |
 

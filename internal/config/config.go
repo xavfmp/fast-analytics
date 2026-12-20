@@ -4,6 +4,7 @@ package config
 import (
 	"fmt"
 	"net/netip"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -27,9 +28,12 @@ type Config struct {
 	Registration    string // invite | open | closed
 	MaxSites        int    // per-account site limit, 0 = unlimited
 	DemoURL         string // optional public demo link shown on the landing page
+	SelfSite        string // optional host name of a site of this instance that tracks the landing page
 	RetentionMonths int
 	GeoAutoUpdate   bool
 }
+
+var selfSiteRe = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$`)
 
 func Load(getenv func(string) string) (Config, error) {
 	def := func(k, d string) string {
@@ -74,6 +78,12 @@ func Load(getenv func(string) string) (Config, error) {
 			return c, fmt.Errorf("FA_DEMO_URL must start with http:// or https://, got %q", v)
 		}
 		c.DemoURL = v
+	}
+	if v := strings.TrimSpace(getenv("FA_SELF_SITE")); v != "" {
+		if !selfSiteRe.MatchString(v) {
+			return c, fmt.Errorf("FA_SELF_SITE must be a bare host name such as example.com, got %q", v)
+		}
+		c.SelfSite = v
 	}
 	if v := strings.TrimSpace(getenv("FA_GEO_AUTO_UPDATE")); v != "" {
 		b, err := strconv.ParseBool(v)

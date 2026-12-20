@@ -179,3 +179,13 @@ func TestLandingForwardsHashLinksClickedWithoutReload(t *testing.T) {
 		t.Fatal("hash-only navigation from the landing page must be forwarded to the app")
 	}
 }
+
+func TestLandingTracksItselfOnlyWhenConfigured(t *testing.T) {
+	if b := serve(Options{BaseURL: "https://stats.example.org"}, "/", false, "GET").Body.String(); strings.Contains(b, `data-domain="stats.example.org"`) {
+		t.Fatal("no self site configured: no tracking tag")
+	}
+	b := serve(Options{BaseURL: "https://stats.example.org", SelfSite: "stats.example.org"}, "/", false, "GET").Body.String()
+	if !strings.Contains(b, `<script defer data-domain="stats.example.org" src="https://stats.example.org/a.js"></script>`) {
+		t.Fatal("missing tracking tag")
+	}
+}

@@ -96,3 +96,18 @@ func TestLoadDemoURL(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadSelfSite(t *testing.T) {
+	c, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x", "FA_SELF_SITE": " stats.example.org "}))
+	if err != nil || c.SelfSite != "stats.example.org" {
+		t.Fatalf("%v %q", err, c.SelfSite)
+	}
+	if c, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x"})); err != nil || c.SelfSite != "" {
+		t.Fatalf("default: %v %q", err, c.SelfSite)
+	}
+	for _, bad := range []string{"https://stats.example.org", "stats.example.org/x", "a b"} {
+		if _, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x", "FA_SELF_SITE": bad})); err == nil {
+			t.Fatalf("%q should be rejected", bad)
+		}
+	}
+}
