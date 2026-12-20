@@ -16,8 +16,12 @@ Pas de notion de session ni de taux de rebond : ce sont des mesures qui exigent 
 Prérequis : Docker avec Compose.
 
 ```bash
+docker compose pull && docker compose up -d   # image publiée sur Docker Hub
+# ou, pour compiler depuis les sources :
 docker compose up -d --build
 ```
+
+L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.1.0`). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Ouvrez <http://localhost:8080/#/setup> pour créer le premier compte (administrateur), ajoutez un site, puis collez dans le `<head>` de votre page :
 

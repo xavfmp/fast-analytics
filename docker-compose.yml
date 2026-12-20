@@ -1,5 +1,6 @@
 services:
   app:
+    image: xjulie92400/fastanalytics:latest
     build: .
     restart: unless-stopped
     depends_on:
