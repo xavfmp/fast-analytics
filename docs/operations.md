@@ -94,7 +94,7 @@ done
 - **Perte au crash** : les hits sont insérés par lots (1 s ou 5 000 lignes) ; un arrêt brutal perd au plus la dernière seconde.
 - **Reconnaissance des appareils** : les expressions viennent d'un instantané de Device Detector datant de 2020 ; les appareils récents peuvent être classés « inconnu ». Un navigateur bloquant le script n'est pas compté.
 - **Pas de sessions ni de taux de rebond** (choix de conception, pour rester sans cookie).
-- **Rétention** : seules les visites brutes expirent après `FA_RETENTION_MONTHS` ; les cumuls horaires restent.
+- **Rétention** : seules les visites brutes expirent après `FA_RETENTION_MONTHS` ; les cumuls horaires restent. La valeur est appliquée à chaque démarrage (un `ALTER TABLE … MODIFY TTL` est exécuté si elle change). Réduire la rétention supprime les visites brutes plus anciennes en arrière-plan.
 
 ## Démo publique
 

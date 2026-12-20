@@ -115,7 +115,23 @@ func (s *Store) Migrate(ctx context.Context) error {
 			return err
 		}
 	}
-	return nil
+	return s.applyRetention(ctx)
+}
+
+// applyRetention makes the raw-hits TTL follow FA_RETENTION_MONTHS on every
+// start: the migration only sets it when the table is first created.
+func (s *Store) applyRetention(ctx context.Context) error {
+	if s.retention < 1 {
+		return nil
+	}
+	var ddl string
+	if err := s.conn.QueryRow(ctx, `SELECT create_table_query FROM system.tables WHERE database = currentDatabase() AND name = 'hits'`).Scan(&ddl); err != nil {
+		return err
+	}
+	if strings.Contains(ddl, "TTL ts + toIntervalMonth("+strconv.Itoa(s.retention)+")") {
+		return nil // already in place: avoid a needless ALTER
+	}
+	return s.conn.Exec(ctx, fmt.Sprintf("ALTER TABLE hits MODIFY TTL ts + INTERVAL %d MONTH", s.retention))
 }
 
 // InsertBatch writes all hits in one native batch.

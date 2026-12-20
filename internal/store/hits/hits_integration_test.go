@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -141,5 +142,26 @@ func TestDeleteSiteRemovesHitsAndRollups(t *testing.T) {
 	scalar(t, s, `SELECT count() FROM rollup_hour WHERE site_id=2`, &r2)
 	if h1 != 0 || r1 != 0 || h2 != 1 || r2 == 0 {
 		t.Fatalf("site1 hits=%d rollups=%d, site2 hits=%d rollups=%d", h1, r1, h2, r2)
+	}
+}
+
+func hitsTTL(t *testing.T, s *Store) string {
+	t.Helper()
+	var ddl string
+	scalar(t, s, "SELECT create_table_query FROM system.tables WHERE database = currentDatabase() AND name = 'hits'", &ddl)
+	return ddl
+}
+
+func TestMigrateAppliesRetentionOnEveryStart(t *testing.T) {
+	s := newStore(t) // created with 12 months
+	if ddl := hitsTTL(t, s); !strings.Contains(ddl, "toIntervalMonth(12)") {
+		t.Fatalf("initial TTL: %s", ddl)
+	}
+	s.retention = 60 // FA_RETENTION_MONTHS raised, then restart
+	if err := s.Migrate(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if ddl := hitsTTL(t, s); !strings.Contains(ddl, "toIntervalMonth(60)") {
+		t.Fatalf("TTL not updated after restart: %s", ddl)
 	}
 }
