@@ -12,7 +12,7 @@ Analytique web auto-hébergée, légère et respectueuse de la vie privée : une
   <img alt="Tableau de bord fastanalytics : visiteurs, pages vues, évolution, pages, sources et pays" src="docs/screenshots/dashboard-light.jpg">
 </picture>
 
-Essayez-le sans rien installer : l'offre cloud est **gratuite jusqu'à 5 sites** sur [fastanalytics.xj1.fr](https://fastanalytics.xj1.fr).
+Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.xj1.fr/#/public/fh4SOAOqpfouk-YPuZhRODWwqCpeYh_P) (données fictives, sans compte), ou utilisez l'offre cloud, **gratuite jusqu'à 5 sites**, sur [fastanalytics.xj1.fr](https://fastanalytics.xj1.fr).
 
 - **Sans cookie, sans stockage navigateur.** L'adresse IP n'est jamais écrite sur disque ; le visiteur est un condensé qui change chaque jour.
 - **Script de collecte de moins de 1 Ko**, qui respecte « Do Not Track » et Global Privacy Control.
@@ -56,6 +56,7 @@ Pour un déploiement réel, placez un proxy inverse HTTPS devant l'application, 
 | `FA_TRUSTED_PROXIES` | vide | CIDR/IP des proxys dont on croit `X-Forwarded-For` |
 | `FA_REGISTRATION` | `invite` | `invite`, `open` ou `closed` |
 | `FA_MAX_SITES` | `0` | nombre maximal de sites par compte (les administrateurs n'ont pas de limite) ; `0` = illimité |
+| `FA_DEMO_URL` | vide | Lien d'une démo publique : affiche un bouton « Voir la démo » sur la page d'accueil |
 | `FA_RETENTION_MONTHS` | `12` | Rétention des visites brutes (les cumuls horaires sont conservés) |
 | `FA_GEO_AUTO_UPDATE` | `true` | Télécharge/rafraîchit les bases DB-IP Lite chaque mois |
 
