@@ -1,5 +1,7 @@
 # fastanalytics
 
+**Français** · [English](README.en.md)
+
 Analytique web auto-hébergée, légère et respectueuse de la vie privée : une alternative simple à Matomo.
 
 *Self-hosted, cookieless web analytics in a single Go binary, backed by ClickHouse. No cookies, no stored IP addresses.*
@@ -12,7 +14,7 @@ Analytique web auto-hébergée, légère et respectueuse de la vie privée : une
   <img alt="Tableau de bord fastanalytics : visiteurs, pages vues, évolution, pages, sources et pays" src="docs/screenshots/dashboard-light.jpg">
 </picture>
 
-Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.xj1.fr/#/public/fh4SOAOqpfouk-YPuZhRODWwqCpeYh_P) (données fictives, sans compte), ou utilisez l'offre cloud, **gratuite jusqu'à 5 sites**, sur [fastanalytics.xj1.fr](https://fastanalytics.xj1.fr).
+Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.xj1.fr/#/public/brEYqN9aAmPZIaP55Swld9Vx8d5A31Nv) (statistiques réelles d'un site en production, lecture seule, sans compte), ou utilisez l'offre cloud, **gratuite jusqu'à 5 sites**, sur [fastanalytics.xj1.fr](https://fastanalytics.xj1.fr).
 
 - **Sans cookie, sans stockage navigateur.** L'adresse IP n'est jamais écrite sur disque ; le visiteur est un condensé qui change chaque jour.
 - **Script de collecte de moins de 1 Ko**, qui respecte « Do Not Track » et Global Privacy Control.
@@ -25,6 +27,21 @@ Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.
 
 Pas de notion de session ni de taux de rebond : ce sont des mesures qui exigent un identifiant persistant.
 
+## Pourquoi pas Plausible, Umami ou Matomo ?
+
+Ces trois projets sont très bons. fastanalytics vise un créneau précis : un outil minimal, rapide, avec peu de pièces à faire tourner.
+
+| | fastanalytics | Plausible CE | Umami | Matomo |
+|---|---|---|---|---|
+| Licence | AGPL-3.0 | AGPL-3.0 | MIT | GPL-3.0 |
+| Cookies | aucun | aucun | aucun | oui, sauf configuration |
+| Script de collecte | **589 octets** | ~1 Ko | ~2 Ko | ~20 Ko |
+| Composants à héberger | 1 binaire Go + ClickHouse (SQLite embarqué) | app Elixir + PostgreSQL + ClickHouse | app Node + PostgreSQL | PHP + MySQL/MariaDB |
+| Sessions, taux de rebond | non, par choix | oui | oui | oui |
+| Fonctions avancées (entonnoirs, objectifs, e-commerce…) | non | en partie | en partie | oui, très complet |
+
+Les valeurs des autres projets sont approximatives et peuvent évoluer : vérifiez leur documentation. Si vous avez besoin d'entonnoirs, d'objectifs ou de suivi e-commerce, Matomo ou Plausible conviennent mieux. Si vous voulez un tableau de bord rapide, sans cookie, qui se déploie en deux conteneurs, c'est ici.
+
 ## Démarrage
 
 Prérequis : Docker avec Compose.
@@ -35,7 +52,7 @@ docker compose pull && docker compose up -d   # image publiée sur Docker Hub
 docker compose up -d --build
 ```
 
-L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.2.1`). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
+L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.2.3`, une version par release). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Ouvrez <http://localhost:8080/#/setup> pour créer le premier compte (administrateur), ajoutez un site, puis collez dans le `<head>` de votre page :
 
