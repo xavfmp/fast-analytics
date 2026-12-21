@@ -118,20 +118,25 @@ func (s *Store) Migrate(ctx context.Context) error {
 	return s.applyRetention(ctx)
 }
 
-// applyRetention makes the raw-hits TTL follow FA_RETENTION_MONTHS on every
-// start: the migration only sets it when the table is first created.
+// applyRetention makes the TTL of the raw tables follow FA_RETENTION_MONTHS on
+// every start: the migrations only set it when a table is first created.
 func (s *Store) applyRetention(ctx context.Context) error {
 	if s.retention < 1 {
 		return nil
 	}
-	var ddl string
-	if err := s.conn.QueryRow(ctx, `SELECT create_table_query FROM system.tables WHERE database = currentDatabase() AND name = 'hits'`).Scan(&ddl); err != nil {
-		return err
+	for _, table := range []string{"hits", "bot_hits"} {
+		var ddl string
+		if err := s.conn.QueryRow(ctx, `SELECT create_table_query FROM system.tables WHERE database = currentDatabase() AND name = ?`, table).Scan(&ddl); err != nil {
+			return err
+		}
+		if strings.Contains(ddl, "TTL ts + toIntervalMonth("+strconv.Itoa(s.retention)+")") {
+			continue // already in place: avoid a needless ALTER
+		}
+		if err := s.conn.Exec(ctx, fmt.Sprintf("ALTER TABLE %s MODIFY TTL ts + INTERVAL %d MONTH", table, s.retention)); err != nil {
+			return err
+		}
 	}
-	if strings.Contains(ddl, "TTL ts + toIntervalMonth("+strconv.Itoa(s.retention)+")") {
-		return nil // already in place: avoid a needless ALTER
-	}
-	return s.conn.Exec(ctx, fmt.Sprintf("ALTER TABLE hits MODIFY TTL ts + INTERVAL %d MONTH", s.retention))
+	return nil
 }
 
 // InsertBatch writes all hits in one native batch.
@@ -156,7 +161,7 @@ func (s *Store) InsertBatch(ctx context.Context, hs []Hit) error {
 
 // DeleteSite removes every hit and rollup row of a site (synchronous mutation).
 func (s *Store) DeleteSite(ctx context.Context, siteID uint32) error {
-	for _, t := range []string{"hits", "rollup_hour"} {
+	for _, t := range []string{"hits", "rollup_hour", "bot_hits"} {
 		q := fmt.Sprintf("ALTER TABLE %s DELETE WHERE site_id = %d SETTINGS mutations_sync = 2", t, siteID)
 		if err := s.conn.Exec(ctx, q); err != nil {
 			return err

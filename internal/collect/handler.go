@@ -29,6 +29,7 @@ type UAParser interface {
 	Parse(userAgent string) ua.Result
 }
 type HitSink interface{ Add(hits.Hit) bool }
+type BotSink interface{ Add(hits.BotHit) bool }
 
 type Deps struct {
 	Sites       SiteIndex
@@ -36,6 +37,7 @@ type Deps struct {
 	Geo         GeoLookup
 	UA          UAParser
 	Sink        HitSink
+	BotSink     BotSink // optional: where identified robots are recorded
 	Trusted     []netip.Prefix
 	IPLimiter   *Limiter // optional
 	SiteLimiter *Limiter // optional
@@ -163,10 +165,16 @@ func (h *Handler) record(r *http.Request, p payload) {
 	userAgent := r.Header.Get("User-Agent")
 	g := h.d.Geo.Lookup(ip)
 	res := h.d.UA.Parse(userAgent)
-	if bots.Reject(res, g, userAgent) {
+	now := h.d.Now()
+	if m, isBot := bots.Identify(res, g, userAgent); isBot {
+		if h.d.BotSink != nil {
+			h.d.BotSink.Add(hits.BotHit{
+				SiteID: siteID, TS: now, Bot: m.Name, Category: m.Category, Path: path,
+				Country: g.Country, ASN: g.ASN, ASOrg: g.ASOrg, UserAgent: truncate(userAgent, 300),
+			})
+		}
 		return
 	}
-	now := h.d.Now()
 	salt, err := h.saltFor(r.Context(), now)
 	if err != nil {
 		return

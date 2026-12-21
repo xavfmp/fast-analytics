@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"path/filepath"
 	"strings"
@@ -23,6 +24,7 @@ type fakeStats struct {
 	lives     []uint32
 	cityQs    []hits.Query
 	cityLimit int
+	botQs     []hits.Query
 }
 
 func (f *fakeStats) Summary(_ context.Context, q hits.Query) (hits.SummaryResult, error) {
@@ -70,6 +72,13 @@ func (f *fakeStats) Live(_ context.Context, id uint32, now time.Time) (hits.Live
 		TopPages:     []hits.Row{{Value: "/a", Visitors: 1, Views: 2}},
 		TopCountries: []hits.Row{{Value: "FR", Visitors: 1, Views: 2}},
 	}, nil
+}
+
+func (f *fakeStats) Bots(_ context.Context, id uint32, from, to time.Time, limit int) ([]hits.BotRow, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.botQs = append(f.botQs, hits.Query{SiteID: id, From: from, To: to})
+	return []hits.BotRow{{Bot: "Googlebot", Category: "search", Hits: 4, FirstSeen: from, Last: to, ASOrg: "Google LLC", UserAgent: "Googlebot/2.1"}}, nil
 }
 
 func (f *fakeStats) calls() int {
@@ -327,5 +336,25 @@ func TestIntervalFifteenMinutesIsAcceptedOnShortRangesAndCapped(t *testing.T) {
 	r = e.do("GET", "/api/stats/summary?site="+id+"&interval=7min", "", nil, c)
 	if r.Code != 400 {
 		t.Fatalf("%d", r.Code)
+	}
+}
+
+func TestBotsEndpointListsRobots(t *testing.T) {
+	e, fs := newStatsEnv(t)
+	c := e.admin()
+	id := siteID(e.do("POST", "/api/sites", `{"domain":"a.com","timezone":"Europe/Paris"}`, csrf, c))
+	r := e.do("GET", "/api/stats/bots?site="+id+rng(f1, t1), "", nil, c)
+	if r.Code != 200 {
+		t.Fatalf("%d %s", r.Code, r.Body)
+	}
+	var out []map[string]any
+	if err := json.Unmarshal(r.Body.Bytes(), &out); err != nil || len(out) != 1 || out[0]["bot"] != "Googlebot" || out[0]["category"] != "search" || out[0]["hits"].(float64) != 4 {
+		t.Fatalf("%v %s", err, r.Body)
+	}
+	if len(fs.botQs) != 1 || !fs.botQs[0].From.Equal(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("%+v", fs.botQs)
+	}
+	if r := e.do("GET", "/api/stats/bots?site="+id, "", nil); r.Code != 401 {
+		t.Fatalf("anonymous got %d", r.Code)
 	}
 }

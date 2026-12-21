@@ -48,7 +48,7 @@ export const del = <T = unknown>(path: string) => api<T>('DELETE', path);
 
 export type Source = { kind: 'site'; id: number } | { kind: 'public'; token: string };
 
-export function statsUrl(src: Source, name: 'summary' | 'breakdown' | 'cities' | 'realtime' | 'live', params: Record<string, string> = {}): string {
+export function statsUrl(src: Source, name: 'summary' | 'breakdown' | 'cities' | 'realtime' | 'live' | 'bots', params: Record<string, string> = {}): string {
   const q = new URLSearchParams(params);
   if (src.kind === 'site') {
     q.set('site', String(src.id));

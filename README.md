@@ -21,6 +21,7 @@ Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.
 - **Multi-comptes** : chaque compte gère ses propres sites ; lien public en lecture seule par site ; jetons d'API.
 - **Interface moderne** (Svelte, thème clair/sombre, mobile) embarquée dans un seul binaire Go.
 - **Géolocalisation locale** (ville, région, pays, FAI) avec DB-IP Lite, détection des navigateurs/systèmes/appareils et des robots, sans service tiers.
+- **Onglet Robots** : les robots identifiés (Googlebot, Bingbot, GPTBot, ChatGPT-User, Meta AI, Censys, Shodan, SEO, réseaux sociaux, outils…) sont comptés à part, par nom et catégorie, sans aucune adresse IP, et exclus des statistiques de visiteurs. Seuls ceux qui exécutent le script ou chargent le pixel sont visibles.
 - Stockage : **ClickHouse** pour les visites (cumuls horaires par vues matérialisées), **SQLite** pour les comptes et les sites.
 
 ![Onglet Live : visites en temps réel, carte, pages en cours et pays](docs/screenshots/live.gif)

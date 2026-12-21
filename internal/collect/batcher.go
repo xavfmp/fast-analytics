@@ -4,27 +4,25 @@ import (
 	"context"
 	"sync/atomic"
 	"time"
-
-	"fastanalytics/internal/store/hits"
 )
 
 // Batcher accumulates hits and flushes them to a sink by size or interval.
 // Add never blocks; hits that do not fit, or whose batch the sink rejects,
 // are dropped and counted.
-type Batcher struct {
-	sink    func(context.Context, []hits.Hit) error
+type Batcher[T any] struct {
+	sink    func(context.Context, []T) error
 	size    int
 	every   time.Duration
-	ch      chan hits.Hit
+	ch      chan T
 	dropped atomic.Uint64
 	lastErr atomic.Pointer[error]
 }
 
-func NewBatcher(sink func(context.Context, []hits.Hit) error, size int, every time.Duration, buffer int) *Batcher {
-	return &Batcher{sink: sink, size: size, every: every, ch: make(chan hits.Hit, buffer)}
+func NewBatcher[T any](sink func(context.Context, []T) error, size int, every time.Duration, buffer int) *Batcher[T] {
+	return &Batcher[T]{sink: sink, size: size, every: every, ch: make(chan T, buffer)}
 }
 
-func (b *Batcher) Add(h hits.Hit) bool {
+func (b *Batcher[T]) Add(h T) bool {
 	select {
 	case b.ch <- h:
 		return true
@@ -34,16 +32,16 @@ func (b *Batcher) Add(h hits.Hit) bool {
 	}
 }
 
-func (b *Batcher) Dropped() uint64 { return b.dropped.Load() }
+func (b *Batcher[T]) Dropped() uint64 { return b.dropped.Load() }
 
-func (b *Batcher) LastError() error {
+func (b *Batcher[T]) LastError() error {
 	if p := b.lastErr.Load(); p != nil {
 		return *p
 	}
 	return nil
 }
 
-func (b *Batcher) flush(ctx context.Context, batch []hits.Hit) {
+func (b *Batcher[T]) flush(ctx context.Context, batch []T) {
 	if len(batch) == 0 {
 		return
 	}
@@ -56,21 +54,21 @@ func (b *Batcher) flush(ctx context.Context, batch []hits.Hit) {
 }
 
 // Run blocks until ctx is cancelled, then flushes what is left.
-func (b *Batcher) Run(ctx context.Context) {
+func (b *Batcher[T]) Run(ctx context.Context) {
 	t := time.NewTicker(b.every)
 	defer t.Stop()
-	batch := make([]hits.Hit, 0, b.size)
+	batch := make([]T, 0, b.size)
 	for {
 		select {
 		case h := <-b.ch:
 			batch = append(batch, h)
 			if len(batch) >= b.size {
 				b.flush(ctx, batch)
-				batch = make([]hits.Hit, 0, b.size)
+				batch = make([]T, 0, b.size)
 			}
 		case <-t.C:
 			b.flush(ctx, batch)
-			batch = make([]hits.Hit, 0, b.size)
+			batch = make([]T, 0, b.size)
 		case <-ctx.Done():
 			for {
 				select {

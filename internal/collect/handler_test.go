@@ -33,6 +33,18 @@ func (f *fakeSink) all() []hits.Hit {
 	return append([]hits.Hit(nil), f.hs...)
 }
 
+type fakeBotSink struct {
+	mu sync.Mutex
+	bs []hits.BotHit
+}
+
+func (f *fakeBotSink) Add(b hits.BotHit) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.bs = append(f.bs, b)
+	return true
+}
+
 type fakeSites map[string]int64
 
 func (f fakeSites) DomainIndex(context.Context) (map[string]int64, error) { return f, nil }
@@ -205,5 +217,28 @@ func TestHandlerCORSPreflight(t *testing.T) {
 	h.ServeHTTP(w, r)
 	if w.Code != 204 || w.Header().Get("Access-Control-Allow-Origin") != "*" {
 		t.Fatalf("%d %v", w.Code, w.Header())
+	}
+}
+
+func TestHandlerRecordsBotApartFromHits(t *testing.T) {
+	bs := &fakeBotSink{}
+	h, sink := setup(t, func(d *Deps) { d.BotSink = bs })
+	post(h, goodBody, "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)")
+	post(h, goodBody, chromeUA)
+	if len(sink.all()) != 1 {
+		t.Fatalf("%d visitor hits, want only the browser", len(sink.all()))
+	}
+	if len(bs.bs) != 1 {
+		t.Fatalf("%d bot hits", len(bs.bs))
+	}
+	b := bs.bs[0]
+	if b.SiteID != 7 || b.Bot != "GPTBot" || b.Category != "ai" || b.Path != "/blog" || b.Country != "FR" || b.ASOrg != "Orange" {
+		t.Fatalf("%+v", b)
+	}
+	v := reflect.ValueOf(b)
+	for i := 0; i < v.NumField(); i++ {
+		if v.Field(i).Kind() == reflect.String && strings.Contains(v.Field(i).String(), "203.0.113.9") {
+			t.Fatalf("IP leaked in field %s", v.Type().Field(i).Name)
+		}
 	}
 }

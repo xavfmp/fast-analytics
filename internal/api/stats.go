@@ -201,6 +201,27 @@ func (s *server) cities(w http.ResponseWriter, r *http.Request, site meta.Site) 
 	writeJSON(w, 200, out)
 }
 
+func (s *server) bots(w http.ResponseWriter, r *http.Request, site meta.Site) {
+	q, err := statsQuery(r, site)
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	rows, err := s.Stats.Bots(r.Context(), q.SiteID, q.From, q.To, 500)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	out := make([]map[string]any, 0, len(rows))
+	for _, b := range rows {
+		out = append(out, map[string]any{
+			"bot": b.Bot, "category": b.Category, "hits": b.Hits, "as_org": b.ASOrg, "user_agent": b.UserAgent,
+			"first_seen": b.FirstSeen.UTC().Format(time.RFC3339), "last_seen": b.Last.UTC().Format(time.RFC3339),
+		})
+	}
+	writeJSON(w, 200, out)
+}
+
 func (s *server) realtime(w http.ResponseWriter, r *http.Request, site meta.Site) {
 	n, err := s.Stats.Realtime(r.Context(), uint32(site.ID))
 	if err != nil {
@@ -212,7 +233,7 @@ func (s *server) realtime(w http.ResponseWriter, r *http.Request, site meta.Site
 
 func (s *server) registerStats(mux *http.ServeMux) {
 	for name, h := range map[string]func(http.ResponseWriter, *http.Request, meta.Site){
-		"summary": s.summary, "breakdown": s.breakdown, "cities": s.cities, "realtime": s.realtime, "live": s.liveHandler,
+		"summary": s.summary, "breakdown": s.breakdown, "cities": s.cities, "realtime": s.realtime, "live": s.liveHandler, "bots": s.bots,
 	} {
 		mux.Handle("GET /api/stats/"+name, s.requireSite(h))
 		mux.Handle("GET /api/public/{token}/stats/"+name, s.requirePublicSite(h))

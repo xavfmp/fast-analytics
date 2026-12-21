@@ -1,7 +1,7 @@
 import type { Source } from './api';
 import { serializeFilters, type Filters } from './filters';
 
-export type Tab = 'overview' | 'live' | 'pages' | 'sources' | 'locations' | 'devices' | 'settings';
+export type Tab = 'overview' | 'live' | 'pages' | 'sources' | 'locations' | 'devices' | 'bots' | 'settings';
 export const TABS: { key: Tab; label: string }[] = [
   { key: 'overview', label: "Vue d'ensemble" },
   { key: 'live', label: 'Live' },
@@ -9,6 +9,7 @@ export const TABS: { key: Tab; label: string }[] = [
   { key: 'sources', label: 'Sources' },
   { key: 'locations', label: 'Localisation' },
   { key: 'devices', label: 'Appareils' },
+  { key: 'bots', label: 'Robots' },
   { key: 'settings', label: 'Réglages' },
 ];
 

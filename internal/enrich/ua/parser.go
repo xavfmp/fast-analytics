@@ -24,6 +24,10 @@ type Result struct {
 	OSVer      string // major version only
 	DeviceType string // desktop | mobile | tablet | tv | other
 	IsBot      bool
+	// BotName and BotCategory come from the Matomo bot database when the
+	// client is a known robot (empty for unknown ones).
+	BotName     string
+	BotCategory string
 }
 
 type Parser struct {
@@ -116,7 +120,11 @@ func (p *Parser) Parse(userAgent string) (res Result) {
 		return Result{}
 	}
 	if info.IsBot() {
-		return Result{IsBot: true}
+		r := Result{IsBot: true}
+		if b := info.GetBot(); b != nil {
+			r.BotName, r.BotCategory = b.Name, b.Category
+		}
+		return r
 	}
 	if c := info.GetClient(); c != nil {
 		res.Browser = normalizeBrowser(c.Name)

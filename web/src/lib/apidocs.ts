@@ -84,6 +84,12 @@ export const ENDPOINTS: Endpoint[] = [
     desc: 'Ce qu’affiche l’onglet Live : visiteurs en ligne, pages vues par minute sur 30 minutes, les 30 dernières visites (sans identifiant de visiteur) et les pages et pays du moment. Mis en cache 2 secondes côté serveur.',
     response: '{"online":13,"per_minute":[{"t":"2026-12-20T12:08:00Z","views":4}],"recent":[{"t":"…","path":"/","country":"FR","city":"Lille","lat":50.63,"lon":3.06}],"top_pages":[…],"top_countries":[…]}',
   },
+  {
+    group: 'stats', method: 'GET', path: '/api/stats/bots', query: 'site=1&from=2026-12-01T00:00:00Z&to=2026-12-20T00:00:00Z',
+    title: 'Robots détectés',
+    desc: 'Les robots reconnus pendant la période (moteurs de recherche, IA, SEO, scanners, outils…), du plus actif au moins actif, avec leur catégorie (search, ai, seo, social, scanner, monitor, feed, tool, datacenter, other, unknown). Ils n’entrent dans aucune autre statistique. Seuls les robots qui exécutent le script de suivi ou chargent le pixel sont visibles. Ignore filters.',
+    response: '[{"bot":"Googlebot","category":"search","hits":412,"as_org":"Google LLC","user_agent":"Mozilla/5.0 (compatible; Googlebot/2.1; …)","first_seen":"2026-12-01T03:12:00Z","last_seen":"2026-12-20T09:41:00Z"}]',
+  },
 ];
 
 /** A copy-pasteable curl command for an endpoint. $TOKEN is left for the reader's shell. */

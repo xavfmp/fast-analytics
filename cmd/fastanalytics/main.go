@@ -74,8 +74,9 @@ func serve(cfg config.Config) error {
 		return err
 	}
 	batcher := collect.NewBatcher(hdb.InsertBatch, 5000, time.Second, 100000)
+	botBatcher := collect.NewBatcher(hdb.InsertBotBatch, 2000, 5*time.Second, 20000)
 	ch := collect.NewHandler(collect.Deps{
-		Sites: mdb, Salts: mdb, Geo: geoReader, UA: uaParser, Sink: batcher, Trusted: cfg.TrustedProxies,
+		Sites: mdb, Salts: mdb, Geo: geoReader, UA: uaParser, Sink: batcher, BotSink: botBatcher, Trusted: cfg.TrustedProxies,
 		IPLimiter: collect.NewLimiter(10, 30), SiteLimiter: collect.NewLimiter(200, 400), Script: script.JS,
 	})
 	if err := ch.RefreshSites(ctx); err != nil {
@@ -85,6 +86,7 @@ func serve(cfg config.Config) error {
 	var wg sync.WaitGroup
 	run := func(f func(context.Context)) { wg.Add(1); go func() { defer wg.Done(); f(ctx) }() }
 	run(batcher.Run)
+	run(botBatcher.Run)
 	run(ch.Run)
 	run(func(ctx context.Context) { pruneSalts(ctx, mdb) })
 	if cfg.GeoAutoUpdate {

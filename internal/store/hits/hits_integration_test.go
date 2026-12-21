@@ -165,3 +165,40 @@ func TestMigrateAppliesRetentionOnEveryStart(t *testing.T) {
 		t.Fatalf("TTL not updated after restart: %s", ddl)
 	}
 }
+
+func TestBotsAreStoredApartAndGrouped(t *testing.T) {
+	s := newStore(t)
+	ctx := context.Background()
+	t0 := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	err := s.InsertBotBatch(ctx, []BotHit{
+		{SiteID: 1, TS: t0, Bot: "Googlebot", Category: "search", Path: "/a", ASOrg: "Google LLC", UserAgent: "Googlebot/2.1"},
+		{SiteID: 1, TS: t0.Add(time.Hour), Bot: "Googlebot", Category: "search", Path: "/b", ASOrg: "Google LLC", UserAgent: "Googlebot/2.1"},
+		{SiteID: 1, TS: t0, Bot: "GPTBot", Category: "ai", Path: "/", UserAgent: "GPTBot/1.2"},
+		{SiteID: 2, TS: t0, Bot: "Shodan", Category: "scanner", Path: "/", UserAgent: "Shodan"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := s.Bots(ctx, 1, t0.Add(-time.Hour), t0.Add(24*time.Hour), 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 2 || rows[0].Bot != "Googlebot" || rows[0].Hits != 2 || !rows[0].FirstSeen.Equal(t0) || !rows[0].Last.Equal(t0.Add(time.Hour)) || rows[0].ASOrg != "Google LLC" || rows[1].Bot != "GPTBot" {
+		t.Fatalf("%+v", rows)
+	}
+	if rows, _ := s.Bots(ctx, 1, t0.Add(2*time.Hour), t0.Add(24*time.Hour), 10); len(rows) != 0 {
+		t.Fatalf("period not respected: %+v", rows)
+	}
+	var n uint64
+	scalar(t, s, `SELECT count() FROM hits`, &n)
+	if n != 0 {
+		t.Fatalf("bots leaked into hits: %d", n)
+	}
+	if err := s.DeleteSite(ctx, 1); err != nil {
+		t.Fatal(err)
+	}
+	scalar(t, s, `SELECT count() FROM bot_hits`, &n)
+	if n != 1 {
+		t.Fatalf("DeleteSite left %d bot rows, want only site 2's", n)
+	}
+}

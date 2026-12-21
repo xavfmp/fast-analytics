@@ -19,6 +19,7 @@ Try it without installing anything: [live demo](https://fastanalytics.xj1.fr/#/p
 - **Multi-account**: each account manages its own sites; read-only public link per site; API tokens.
 - **Modern UI** (Svelte, light/dark theme, mobile) embedded in a single Go binary, with a real-time Live tab.
 - **Local geolocation** (city, region, country, ISP) using DB-IP Lite, plus browser/OS/device and bot detection, with no third-party service.
+- **Bots tab**: identified robots (Googlebot, Bingbot, GPTBot, ChatGPT-User, Meta AI, Censys, Shodan, SEO crawlers, social previews, tools…) are counted apart, by name and category, with no IP address, and kept out of the visitor statistics. Only robots that run the script or load the pixel are visible.
 - Storage: **ClickHouse** for hits (hourly rollups through materialized views), **SQLite** for accounts and sites.
 
 ![Live tab: real-time visits, map, current pages and countries](docs/screenshots/live.gif)

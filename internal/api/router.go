@@ -40,6 +40,7 @@ type StatsStore interface {
 	Cities(ctx context.Context, q hits.Query, limit int) ([]hits.CityPoint, error)
 	Realtime(ctx context.Context, siteID uint32) (uint64, error)
 	Live(ctx context.Context, siteID uint32, now time.Time) (hits.LiveResult, error)
+	Bots(ctx context.Context, siteID uint32, from, to time.Time, limit int) ([]hits.BotRow, error)
 }
 
 type SiteDataDeleter interface {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import FileText from '@lucide/svelte/icons/file-text';
+  import Bot from '@lucide/svelte/icons/bot';
   import Globe from '@lucide/svelte/icons/globe';
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Link from '@lucide/svelte/icons/link';
@@ -14,6 +15,7 @@
   import FilterBar from '../components/FilterBar.svelte';
   import OverviewPanel from '../components/OverviewPanel.svelte';
   import PeriodPicker from '../components/PeriodPicker.svelte';
+  import BotsTab from '../components/BotsTab.svelte';
   import LiveTab from './LiveTab.svelte';
   import SiteSettings from './SiteSettings.svelte';
   import { get, siteUrl, statsUrl, type Source } from '../lib/api';
@@ -36,11 +38,11 @@
   $effect(() => { if (!periods.some((p) => p.key === $period)) period.set('12m'); });
 
   const filters = $derived(parseFilters($route.query.get('filters') ?? ''));
-  const ICONS = { overview: LayoutDashboard, live: Radio, pages: FileText, sources: Link, locations: Globe, devices: Monitor, settings: Settings };
+  const ICONS = { overview: LayoutDashboard, live: Radio, pages: FileText, sources: Link, locations: Globe, devices: Monitor, bots: Bot, settings: Settings };
   const tabItems = $derived(
     TABS.filter((t) => t.key !== 'settings' || source.kind === 'site').map((t) => ({
       key: t.key, label: t.label, icon: ICONS[t.key],
-      href: hrefFor(source, t.key, t.key === 'settings' || t.key === 'live' ? {} : filters),
+      href: hrefFor(source, t.key, t.key === 'settings' || t.key === 'live' || t.key === 'bots' ? {} : filters),
     })),
   );
   const mono = $derived(monogram(site?.domain ?? ''));
@@ -89,7 +91,7 @@
 
   <Tabs items={tabItems} active={tab} />
 
-  {#if tab !== 'settings' && tab !== 'live'}<FilterBar {filters} onchange={(f) => go(tab, f)} />{/if}
+  {#if tab !== 'settings' && tab !== 'live' && tab !== 'bots'}<FilterBar {filters} onchange={(f) => go(tab, f)} />{/if}
 
   {#key tab}
   <div class="pane" in:fade={{ duration: dur() }}>
@@ -111,6 +113,8 @@
   {:else if tab === 'devices'}
     <BreakdownPage {source} period={$period} {filters} {onfilter} groups={[
       { dim: 'browser', title: 'Navigateur' }, { dim: 'os', title: 'Système' }, { dim: 'device_type', title: 'Appareil' }]} />
+  {:else if tab === 'bots'}
+    <BotsTab {source} period={$period} />
   {:else if tab === 'settings' && source.kind === 'site'}
     <SiteSettings id={source.id} onchange={(s) => (site = { domain: s.domain, timezone: s.timezone })} />
   {/if}
