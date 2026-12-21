@@ -53,7 +53,7 @@ docker compose pull && docker compose up -d   # image published on Docker Hub
 docker compose up -d --build
 ```
 
-The image is on Docker Hub: [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` and `0.2.3`, one per release). Source code is on [GitHub](https://github.com/xavfmp/fast-analytics).
+The image is on Docker Hub: [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` and `0.3.0`, one per release). Source code is on [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Open <http://localhost:8080/#/setup> to create the first (admin) account, add a site, then paste this in your page's `<head>`:
 
