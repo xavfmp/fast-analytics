@@ -282,3 +282,48 @@ func TestSitemapListsBothLanguages(t *testing.T) {
 		}
 	}
 }
+
+func TestLandingCarriesSearchMetadata(t *testing.T) {
+	b := landingFor("/en", "")
+	for _, want := range []string{`name="robots" content="index, follow`, `og:locale:alternate" content="fr_FR"`, `name="twitter:title"`, `"inLanguage":["fr","en"]`, `"license":"https://www.gnu.org/licenses/agpl-3.0.html"`} {
+		if !strings.Contains(b, want) {
+			t.Errorf("lacks %q", want)
+		}
+	}
+	if !strings.Contains(landingFor("/fr", ""), `og:locale:alternate" content="en_GB"`) {
+		t.Error("French page must point at en_GB")
+	}
+}
+
+func TestLandingSharesAnImageThatIsServed(t *testing.T) {
+	b := landingFor("/en", "")
+	for _, want := range []string{`og:image" content="https://stats.example.org/og.png"`, `twitter:card" content="summary_large_image"`, `twitter:image" content="https://stats.example.org/og.png"`} {
+		if !strings.Contains(b, want) {
+			t.Errorf("lacks %q", want)
+		}
+	}
+	if w := get("/og.png"); w.Code != 200 || w.Header().Get("Content-Type") != "image/png" {
+		t.Fatalf("og.png: %d %q", w.Code, w.Header().Get("Content-Type"))
+	}
+}
+
+func TestWithoutLandingTheRootIsTheApp(t *testing.T) {
+	o := Options{NoLanding: true}
+	for _, withCookie := range []bool{false, true} {
+		w := serve(o, "/", withCookie, "GET")
+		if strings.Contains(w.Body.String(), "data-landing") {
+			t.Fatalf("cookie=%v: the landing page must not be served", withCookie)
+		}
+	}
+	for _, p := range []string{"/en", "/fr"} {
+		if w := serve(o, p, false, "GET"); w.Code != http.StatusNotFound {
+			t.Errorf("%s: got %d", p, w.Code)
+		}
+	}
+	if r := serve(o, "/robots.txt", false, "GET").Body.String(); strings.Contains(r, "Sitemap") || !strings.Contains(r, "Disallow: /") {
+		t.Errorf("robots: %q", r)
+	}
+	if s := serve(o, "/sitemap.xml", false, "GET").Body.String(); strings.Contains(s, "<loc>") {
+		t.Errorf("sitemap lists pages: %s", s)
+	}
+}

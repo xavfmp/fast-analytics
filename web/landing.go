@@ -19,6 +19,7 @@ type Options struct {
 	MaxSites      int    // per-account site limit, 0 = unlimited
 	DemoURL       string // optional link to a public demo dashboard
 	SelfSite      string // optional: host name of a site of this instance that measures the landing page
+	NoLanding     bool   // serve the app at / (straight to the sign-in page) instead of the landing page
 	SessionCookie string // cookie that marks a (possibly stale) signed-in browser
 }
 
@@ -30,7 +31,8 @@ type landingData struct {
 	OtherName string // name of the other language, in that language
 	OtherURL  string
 	OGLocale  string
-	Cloud     bool // sign-ups are open: show the hosted offer
+	OGAlt     string // og:locale of the other language
+	Cloud     bool   // sign-ups are open: show the hosted offer
 	MaxSites  int
 	DemoURL   string // empty: no demo button
 	SelfSite  string // empty: no tracking tag
@@ -78,10 +80,10 @@ func (o Options) landingHTML(lang string) ([]byte, error) {
 	})
 	d := landingData{
 		BaseURL: o.base(), Cloud: o.Registration == "open", MaxSites: o.MaxSites, DemoURL: o.demoHref(), SelfSite: o.SelfSite,
-		Lang: lang, PageURL: o.base() + lang, OtherLang: "en", OtherName: "English", OtherURL: o.base() + "en", OGLocale: "fr_FR",
+		Lang: lang, PageURL: o.base() + lang, OtherLang: "en", OtherName: "English", OtherURL: o.base() + "en", OGLocale: "fr_FR", OGAlt: "en_GB",
 	}
 	if lang == "en" {
-		d.OtherLang, d.OtherName, d.OtherURL, d.OGLocale = "fr", "Français", o.base()+"fr", "en_GB"
+		d.OtherLang, d.OtherName, d.OtherURL, d.OGLocale, d.OGAlt = "fr", "Français", o.base()+"fr", "en_GB", "fr_FR"
 	}
 	var b bytes.Buffer
 	err = tm.Execute(&b, d)
@@ -98,11 +100,17 @@ func (o Options) root() string { return template.HTMLEscapeString(o.base()) }
 func (o Options) base() string { return strings.TrimRight(o.BaseURL, "/") + "/" }
 
 func (o Options) robots() string {
+	if o.NoLanding {
+		return "User-agent: *\nDisallow: /\n"
+	}
 	return "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: " + o.base() + "sitemap.xml\n"
 }
 
 // sitemap lists both language versions of the landing page, each pointing at the other.
 func (o Options) sitemap() string {
+	if o.NoLanding {
+		return `<?xml version="1.0" encoding="UTF-8"?>` + "\n" + `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>` + "\n"
+	}
 	fr, en := template.HTMLEscapeString(o.base()+"fr"), template.HTMLEscapeString(o.base()+"en")
 	alt := `<xhtml:link rel="alternate" hreflang="fr" href="` + fr + `"/><xhtml:link rel="alternate" hreflang="en" href="` + en + `"/><xhtml:link rel="alternate" hreflang="x-default" href="` + o.root() + `"/>`
 	return `<?xml version="1.0" encoding="UTF-8"?>` + "\n" +

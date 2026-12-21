@@ -46,9 +46,15 @@ func Handler(o Options) http.Handler {
 		case "sitemap.xml":
 			serveText(w, r, "application/xml; charset=utf-8", o.sitemap())
 			return
-		case "", "en", "fr":
+		case "en", "fr":
+			if o.NoLanding {
+				http.NotFound(w, r)
+				return
+			}
+			fallthrough
+		case "":
 			w.Header().Add("Vary", "Cookie")
-			if c, err := r.Cookie(o.SessionCookie); err != nil || c.Value == "" {
+			if c, err := r.Cookie(o.SessionCookie); !o.NoLanding && (err != nil || c.Value == "") {
 				// English unless the browser asks for French; /fr and /en are fixed.
 				lang := p
 				if p == "" {

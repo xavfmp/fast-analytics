@@ -111,3 +111,18 @@ func TestLoadSelfSite(t *testing.T) {
 		}
 	}
 }
+
+func TestLandingIsOnByDefaultAndCanBeTurnedOff(t *testing.T) {
+	base := map[string]string{"FA_CLICKHOUSE_DSN": "x"}
+	if c, err := Load(env(base)); err != nil || !c.Landing {
+		t.Fatalf("default: %v %+v", err, c)
+	}
+	base["FA_LANDING"] = "false"
+	if c, err := Load(env(base)); err != nil || c.Landing {
+		t.Fatalf("off: %v %+v", err, c)
+	}
+	base["FA_LANDING"] = "maybe"
+	if _, err := Load(env(base)); err == nil {
+		t.Fatal("expected an error")
+	}
+}

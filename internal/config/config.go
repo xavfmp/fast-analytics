@@ -27,6 +27,7 @@ type Config struct {
 	TrustedProxies  []netip.Prefix
 	Registration    string // invite | open | closed
 	MaxSites        int    // per-account site limit, 0 = unlimited
+	Landing         bool   // serve the public landing page at / (FA_LANDING, default true)
 	DemoURL         string // optional public demo link shown on the landing page
 	SelfSite        string // optional host name of a site of this instance that tracks the landing page
 	RetentionMonths int
@@ -48,6 +49,7 @@ func Load(getenv func(string) string) (Config, error) {
 		DataDir:         def("FA_DATA_DIR", "./data"),
 		ClickHouseDSN:   strings.TrimSpace(getenv("FA_CLICKHOUSE_DSN")),
 		Registration:    def("FA_REGISTRATION", "invite"),
+		Landing:         true,
 		RetentionMonths: 12,
 		GeoAutoUpdate:   true,
 	}
@@ -84,6 +86,13 @@ func Load(getenv func(string) string) (Config, error) {
 			return c, fmt.Errorf("FA_SELF_SITE must be a bare host name such as example.com, got %q", v)
 		}
 		c.SelfSite = v
+	}
+	if v := strings.TrimSpace(getenv("FA_LANDING")); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			return c, fmt.Errorf("FA_LANDING: %w", err)
+		}
+		c.Landing = b
 	}
 	if v := strings.TrimSpace(getenv("FA_GEO_AUTO_UPDATE")); v != "" {
 		b, err := strconv.ParseBool(v)
