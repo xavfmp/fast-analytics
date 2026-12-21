@@ -200,7 +200,7 @@ footer a{color:inherit;text-decoration:underline}
 
 <footer>
   <span>{{t "Aucun cookie, aucune IP stockée."}}</span>
-  <span><a href="{{.OtherURL}}" hreflang="{{.OtherLang}}" lang="{{.OtherLang}}" data-lang="{{.OtherLang}}">{{.OtherName}}</a> · <a href="/app#/login">{{t "Se connecter"}}</a> · <a href="https://github.com/xavfmp/fast-analytics" rel="noopener">{{t "Code source"}}</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
+  <span><a href="{{.OtherURL}}" hreflang="{{.OtherLang}}" lang="{{.OtherLang}}" data-lang="{{.OtherLang}}">{{.OtherName}}</a> · {{if .LegalURL}}<a href="{{.LegalURL}}">{{t "Mentions légales"}}</a> · {{end}}<a href="/app#/login">{{t "Se connecter"}}</a> · <a href="https://github.com/xavfmp/fast-analytics" rel="noopener">{{t "Code source"}}</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
 </footer>
 </div>
 </body>

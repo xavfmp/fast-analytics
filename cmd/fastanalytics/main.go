@@ -114,7 +114,7 @@ func serve(cfg config.Config) error {
 	mux.Handle("/api/e", ch)
 	mux.Handle("/px.gif", ch)
 	mux.Handle("/a.js", ch)
-	mux.Handle("/", web.Handler(web.Options{BaseURL: cfg.BaseURL, Registration: cfg.Registration, MaxSites: cfg.MaxSites, DemoURL: cfg.DemoURL, SelfSite: cfg.SelfSite, NoLanding: !cfg.Landing, SessionCookie: auth.SessionCookie}))
+	mux.Handle("/", web.Handler(web.Options{BaseURL: cfg.BaseURL, Registration: cfg.Registration, MaxSites: cfg.MaxSites, DemoURL: cfg.DemoURL, SelfSite: cfg.SelfSite, NoLanding: !cfg.Landing, Legal: web.Legal{Name: cfg.LegalName, Publisher: cfg.LegalPublisher, Address: cfg.LegalAddress, Email: cfg.LegalEmail, Host: cfg.LegalHost, Individual: cfg.LegalIndividual}, SessionCookie: auth.SessionCookie}))
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		hctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()

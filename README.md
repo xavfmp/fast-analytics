@@ -56,7 +56,7 @@ docker compose pull && docker compose up -d   # image publiée sur Docker Hub
 docker compose up -d --build
 ```
 
-L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.5.0`, une version par release). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
+L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.6.0`, une version par release). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Ouvrez <http://localhost:8080/#/setup> pour créer le premier compte (administrateur), ajoutez un site, puis collez dans le `<head>` de votre page :
 
@@ -78,6 +78,7 @@ Pour un déploiement réel, placez un proxy inverse HTTPS devant l'application, 
 | `FA_REGISTRATION` | `invite` | `invite`, `open` ou `closed` |
 | `FA_MAX_SITES` | `0` | nombre maximal de sites par compte (les administrateurs n'ont pas de limite) ; `0` = illimité |
 | `FA_LANDING` | `true` | `false` pour ne pas servir la page d'accueil : `/` ouvre directement l'application (connexion), sans indexation par les moteurs de recherche |
+| `FA_LEGAL_NAME` | vide | Éditeur de l'instance : active la page de mentions légales (`/legal`, `/fr/legal`, `/en/legal`), liée depuis la page d'accueil. Complétez avec `FA_LEGAL_PUBLISHER` (directeur de la publication, défaut : l'éditeur), `FA_LEGAL_ADDRESS`, `FA_LEGAL_EMAIL` `FA_LEGAL_HOST` (hébergeur) et `FA_LEGAL_INDIVIDUAL=true` (particulier : indique que l'identité est communiquée à l'hébergeur) |
 | `FA_DEMO_URL` | vide | Lien d'une démo publique : affiche un bouton « Voir la démo » sur la page d'accueil |
 | `FA_SELF_SITE` | vide | Nom d'hôte d'un site de cette instance (ex. `stats.example.org`) : ajoute la balise de collecte à la page d'accueil pour mesurer sa fréquentation |
 | `FA_RETENTION_MONTHS` | `12` | Rétention des visites brutes (les cumuls horaires sont conservés) |
@@ -103,4 +104,4 @@ fastanalytics est distribué sous licence [GNU AGPL-3.0](LICENSE). Si vous propo
 
 ## Attributions
 
-IP Geolocation by [DB-IP](https://db-ip.com) (licence CC BY 4.0). Détection des appareils : expressions régulières de Matomo Device Detector (LGPL-3.0), voir `internal/enrich/ua/NOTICE`.
+Contours des pays : [Natural Earth](https://www.naturalearthdata.com) (domaine public) via [world-atlas](https://github.com/topojson/world-atlas) (ISC), simplifiés. IP Geolocation by [DB-IP](https://db-ip.com) (licence CC BY 4.0). Détection des appareils : expressions régulières de Matomo Device Detector (LGPL-3.0), voir `internal/enrich/ua/NOTICE`.

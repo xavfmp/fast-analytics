@@ -19,11 +19,23 @@ type Options struct {
 	MaxSites      int    // per-account site limit, 0 = unlimited
 	DemoURL       string // optional link to a public demo dashboard
 	SelfSite      string // optional: host name of a site of this instance that measures the landing page
+	Legal         Legal  // publisher of the instance; no Name = no legal notice page
 	NoLanding     bool   // serve the app at / (straight to the sign-in page) instead of the landing page
 	SessionCookie string // cookie that marks a (possibly stale) signed-in browser
 }
 
+// Legal holds the details shown on the legal notice page.
+type Legal struct {
+	Name       string // publisher
+	Publisher  string // publication director, defaults to Name
+	Address    string
+	Email      string
+	Host       string // hosting provider
+	Individual bool   // private person: the identity is held by the host only
+}
+
 type landingData struct {
+	LegalURL  string // empty: no legal notice page
 	BaseURL   string // always ends with "/"
 	PageURL   string // URL of this language's page
 	Lang      string // fr | en
@@ -80,7 +92,7 @@ func (o Options) landingHTML(lang string) ([]byte, error) {
 	})
 	d := landingData{
 		BaseURL: o.base(), Cloud: o.Registration == "open", MaxSites: o.MaxSites, DemoURL: o.demoHref(), SelfSite: o.SelfSite,
-		Lang: lang, PageURL: o.base() + lang, OtherLang: "en", OtherName: "English", OtherURL: o.base() + "en", OGLocale: "fr_FR", OGAlt: "en_GB",
+		LegalURL: o.legalURL(lang), Lang: lang, PageURL: o.base() + lang, OtherLang: "en", OtherName: "English", OtherURL: o.base() + "en", OGLocale: "fr_FR", OGAlt: "en_GB",
 	}
 	if lang == "en" {
 		d.OtherLang, d.OtherName, d.OtherURL, d.OGLocale, d.OGAlt = "fr", "Français", o.base()+"fr", "en_GB", "fr_FR"
@@ -117,7 +129,7 @@ func (o Options) sitemap() string {
 		`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">` +
 		`<url><loc>` + o.root() + `</loc>` + alt + `</url>` +
 		`<url><loc>` + fr + `</loc>` + alt + `</url>` +
-		`<url><loc>` + en + `</loc>` + alt + `</url></urlset>` + "\n"
+		`<url><loc>` + en + `</loc>` + alt + `</url>` + o.legalSitemap() + `</urlset>` + "\n"
 }
 
 func serveText(w http.ResponseWriter, r *http.Request, ctype, body string) {
@@ -126,4 +138,56 @@ func serveText(w http.ResponseWriter, r *http.Request, ctype, body string) {
 	if r.Method != http.MethodHead {
 		w.Write([]byte(body))
 	}
+}
+
+//go:embed legal.html
+var legalSrc string
+
+var legalTmpl = template.Must(template.New("legal").Funcs(template.FuncMap{
+	"t": func(string, ...any) string { return "" }, "th": func(string, ...any) template.HTML { return "" },
+}).Parse(legalSrc))
+
+// legalURL is the legal notice page in lang, or "" when none is configured.
+func (o Options) legalURL(lang string) string {
+	if o.Legal.Name == "" {
+		return ""
+	}
+	return "/" + lang + "/legal"
+}
+
+func (o Options) legalHTML(lang string) ([]byte, error) {
+	tm, err := legalTmpl.Clone()
+	if err != nil {
+		return nil, err
+	}
+	tm.Funcs(template.FuncMap{
+		"t":  func(k string, a ...any) string { return translate(lang, k, a...) },
+		"th": func(k string, a ...any) template.HTML { return template.HTML(translate(lang, k, a...)) }, // our own markup, never user input
+	})
+	pub := o.Legal.Publisher
+	if pub == "" {
+		pub = o.Legal.Name
+	}
+	home := "/" + lang
+	if o.NoLanding {
+		home = "/"
+	}
+	other, otherName := "en", "English"
+	if lang == "en" {
+		other, otherName = "fr", "Français"
+	}
+	d := struct {
+		Lang, OtherLang, OtherName, OtherURL, PageURL, BaseURL, HomeURL, Name, Publisher, Address, Email, Host string
+		Individual                                                                                             bool
+	}{lang, other, otherName, "/" + other + "/legal", o.base() + lang + "/legal", o.base(), home, o.Legal.Name, pub, o.Legal.Address, o.Legal.Email, o.Legal.Host, o.Legal.Individual}
+	var b bytes.Buffer
+	err = tm.Execute(&b, d)
+	return b.Bytes(), err
+}
+
+func (o Options) legalSitemap() string {
+	if o.Legal.Name == "" {
+		return ""
+	}
+	return `<url><loc>` + template.HTMLEscapeString(o.base()+"fr/legal") + `</loc></url><url><loc>` + template.HTMLEscapeString(o.base()+"en/legal") + `</loc></url>`
 }

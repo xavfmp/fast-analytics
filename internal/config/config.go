@@ -27,6 +27,12 @@ type Config struct {
 	TrustedProxies  []netip.Prefix
 	Registration    string // invite | open | closed
 	MaxSites        int    // per-account site limit, 0 = unlimited
+	LegalName       string // FA_LEGAL_NAME: publisher of the instance; empty = no legal notice page
+	LegalPublisher  string // FA_LEGAL_PUBLISHER: publication director (default: the publisher)
+	LegalAddress    string // FA_LEGAL_ADDRESS
+	LegalEmail      string // FA_LEGAL_EMAIL
+	LegalIndividual bool   // FA_LEGAL_INDIVIDUAL: private person, identity given to the host only
+	LegalHost       string // FA_LEGAL_HOST: hosting provider
 	Landing         bool   // serve the public landing page at / (FA_LANDING, default true)
 	DemoURL         string // optional public demo link shown on the landing page
 	SelfSite        string // optional host name of a site of this instance that tracks the landing page
@@ -86,6 +92,18 @@ func Load(getenv func(string) string) (Config, error) {
 			return c, fmt.Errorf("FA_SELF_SITE must be a bare host name such as example.com, got %q", v)
 		}
 		c.SelfSite = v
+	}
+	c.LegalName = strings.TrimSpace(getenv("FA_LEGAL_NAME"))
+	c.LegalPublisher = strings.TrimSpace(getenv("FA_LEGAL_PUBLISHER"))
+	c.LegalAddress = strings.TrimSpace(getenv("FA_LEGAL_ADDRESS"))
+	c.LegalEmail = strings.TrimSpace(getenv("FA_LEGAL_EMAIL"))
+	c.LegalHost = strings.TrimSpace(getenv("FA_LEGAL_HOST"))
+	if v := strings.TrimSpace(getenv("FA_LEGAL_INDIVIDUAL")); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			return c, fmt.Errorf("FA_LEGAL_INDIVIDUAL: %w", err)
+		}
+		c.LegalIndividual = b
 	}
 	if v := strings.TrimSpace(getenv("FA_LANDING")); v != "" {
 		b, err := strconv.ParseBool(v)

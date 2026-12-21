@@ -46,6 +46,27 @@ func Handler(o Options) http.Handler {
 		case "sitemap.xml":
 			serveText(w, r, "application/xml; charset=utf-8", o.sitemap())
 			return
+		case "legal", "en/legal", "fr/legal":
+			if o.Legal.Name == "" {
+				http.NotFound(w, r)
+				return
+			}
+			lang := strings.TrimSuffix(p, "/legal")
+			if lang == "legal" {
+				lang = acceptLang(r.Header.Get("Accept-Language"))
+				w.Header().Add("Vary", "Accept-Language")
+			}
+			page, err := o.legalHTML(lang)
+			if err != nil {
+				http.Error(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "no-cache")
+			if r.Method != http.MethodHead {
+				w.Write(page)
+			}
+			return
 		case "en", "fr":
 			if o.NoLanding {
 				http.NotFound(w, r)

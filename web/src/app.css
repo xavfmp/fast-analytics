@@ -182,6 +182,8 @@ code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-si
 .fa-map.leaflet-container { font: inherit; background: var(--surface-2); }
 .fa-map .fa-pt { fill: var(--series-2); fill-opacity: 0.85; stroke: var(--surface); cursor: pointer; }
 .fa-map .fa-pt:hover { fill-opacity: 1; }
+.fa-map .fa-co { cursor: pointer; transition: fill-opacity 0.15s; }
+.fa-map .fa-co:hover { fill-opacity: 1; stroke: var(--ink); stroke-width: 1.5; }
 .fa-map .fa-cl { display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--accent) 82%, transparent); color: var(--accent-ink); font-weight: 600; font-size: 12px; border: 2px solid var(--surface); box-shadow: var(--shadow-sm); cursor: pointer; }
 .fa-map .leaflet-tooltip { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--r-sm); box-shadow: var(--shadow-md); font-size: 13px; padding: 6px 10px; }
 .fa-map .leaflet-tooltip-top::before { border-top-color: var(--surface); }

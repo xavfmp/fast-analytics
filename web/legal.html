@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="{{.Lang}}" data-legal>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t "Mentions légales"}} · fastanalytics</title>
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{{.PageURL}}">
+<link rel="alternate" hreflang="fr" href="{{.BaseURL}}fr/legal">
+<link rel="alternate" hreflang="en" href="{{.BaseURL}}en/legal">
+<link rel="alternate" hreflang="x-default" href="{{.BaseURL}}legal">
+<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0e" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e6ad2'/%3E%3Cpath d='M6 22l7-8 5 5 8-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--page:#fbfbfc;--surface:#fff;--surface-2:#f5f5f7;--ink:#1b1b1f;--ink-2:#61616b;--ink-3:#8e8e99;--grid:#ececf0;--border:rgba(20,20,40,.09);--border-strong:rgba(20,20,40,.18);--accent:#5e6ad2;--accent-ink:#fff;--accent-soft:rgba(94,106,210,.12);--up:#11803a;--shadow:0 1px 2px rgba(20,20,40,.06),0 18px 50px -12px rgba(20,20,40,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0e;--surface:#131317;--surface-2:#1a1a20;--ink:#ececf1;--ink-2:#9b9ba8;--ink-3:#6c6c79;--grid:#23232b;--border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.16);--accent:#7c87f0;--accent-ink:#0b0b0e;--accent-soft:rgba(124,135,240,.16);--up:#4cc27a;--shadow:0 1px 2px rgba(0,0,0,.5),0 18px 50px -12px rgba(0,0,0,.7);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;gap:10px;height:60px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.02em;color:var(--ink)}.brand:hover{text-decoration:none}
+.sp{flex:1}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.03em;line-height:1.1;margin:32px 0 8px}
+h2{font-size:20px;letter-spacing:-.02em;margin:36px 0 8px}
+p,li{color:var(--ink-2);margin:0 0 10px}
+dl{margin:0}dt{font-weight:600;color:var(--ink);margin-top:14px}dd{margin:2px 0 0;color:var(--ink-2);white-space:pre-line}
+footer{margin-top:64px;border-top:1px solid var(--border);padding:24px 0 36px;font-size:13.5px;color:var(--ink-3);display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:inherit;text-decoration:underline}
+</style>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="{{.HomeURL}}"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 22l7-8 5 5 8-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fastanalytics</span></a>
+  <span class="sp"></span>
+  <a href="{{.OtherURL}}" hreflang="{{.OtherLang}}" lang="{{.OtherLang}}">{{.OtherName}}</a>
+</header>
+<main>
+<h1>{{t "Mentions légales"}}</h1>
+<h2>{{t "Éditeur du site"}}</h2>
+<dl>
+  <dt>{{t "Éditeur"}}</dt><dd>{{.Name}}{{if .Address}}
+{{.Address}}{{end}}{{if .Individual}}
+{{t "Éditeur particulier : son identité a été communiquée à l'hébergeur."}}{{end}}</dd>
+  <dt>{{t "Directeur de la publication"}}</dt><dd>{{.Publisher}}</dd>
+  {{if .Email}}<dt>{{t "Contact"}}</dt><dd><a href="mailto:{{.Email}}">{{.Email}}</a></dd>{{end}}
+  {{if .Host}}<dt>{{t "Hébergeur"}}</dt><dd>{{.Host}}</dd>{{end}}
+</dl>
+<h2>{{t "Données personnelles"}}</h2>
+<p>{{t "Les statistiques de visite sont mesurées sans cookie ni stockage dans le navigateur, et l'adresse IP n'est jamais écrite sur disque : elle sert un instant à reconnaître le pays et la ville, puis elle est oubliée. Le visiteur est reconnu par un condensé renouvelé chaque jour, qui ne permet pas de le suivre d'un jour à l'autre."}}</p>
+<p>{{t "Seuls les titulaires d'un compte fournissent des données personnelles : une adresse e-mail et un mot de passe (conservé sous forme hachée), utilisés pour se connecter et recevoir les messages liés au compte. Elles ne sont ni revendues ni transmises à des tiers."}}</p>
+<p>{{t "Vous pouvez demander l'accès, la rectification ou la suppression de votre compte en écrivant à l'adresse de contact ci-dessus."}}</p>
+<h2>{{t "Propriété intellectuelle"}}</h2>
+<p>{{th "fastanalytics est un logiciel libre publié sous licence <a href=\"https://www.gnu.org/licenses/agpl-3.0.html\" rel=\"noopener\">GNU AGPL v3</a>. Le code source est disponible sur <a href=\"https://github.com/xavfmp/fast-analytics\" rel=\"noopener\">GitHub</a>."}}</p>
+<p>{{th "Géolocalisation IP par <a href=\"https://db-ip.com\" rel=\"noopener\">DB-IP</a> (licence CC BY 4.0)."}}</p>
+<h2>{{t "Responsabilité"}}</h2>
+<p>{{t "Les informations de ce site sont fournies à titre indicatif et peuvent évoluer. L'éditeur ne peut être tenu responsable d'une indisponibilité du service ni de l'usage qui est fait des statistiques."}}</p>
+</main>
+<footer>
+  <span>{{t "Aucun cookie, aucune IP stockée."}}</span>
+  <span><a href="{{.HomeURL}}">{{t "Accueil"}}</a> · <a href="/app#/login">{{t "Se connecter"}}</a></span>
+</footer>
+</div>
+</body>
+</html>

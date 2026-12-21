@@ -259,8 +259,10 @@ func TestEnglishLandingFormatsTheCloudOffer(t *testing.T) {
 func TestEveryLandingTextHasAnEnglishWording(t *testing.T) {
 	re := regexp.MustCompile(`\{\{(?:t|th) "((?:[^"\\]|\\.)*)"`)
 	used := map[string]bool{}
-	for _, m := range re.FindAllStringSubmatch(landingSrc, -1) {
-		used[strings.ReplaceAll(m[1], `\"`, `"`)] = true
+	for _, src := range []string{landingSrc, legalSrc} {
+		for _, m := range re.FindAllStringSubmatch(src, -1) {
+			used[strings.ReplaceAll(m[1], `\"`, `"`)] = true
+		}
 	}
 	for k := range used {
 		if _, ok := enLanding[k]; !ok {
@@ -325,5 +327,62 @@ func TestWithoutLandingTheRootIsTheApp(t *testing.T) {
 	}
 	if s := serve(o, "/sitemap.xml", false, "GET").Body.String(); strings.Contains(s, "<loc>") {
 		t.Errorf("sitemap lists pages: %s", s)
+	}
+}
+
+func legalPage(path, accept string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest("GET", path, nil)
+	if accept != "" {
+		r.Header.Set("Accept-Language", accept)
+	}
+	w := httptest.NewRecorder()
+	Handler(Options{BaseURL: "https://stats.example.org", Legal: Legal{Name: "Jane Doe", Email: "jane@example.org", Host: "Acme Hosting, Paris"}}).ServeHTTP(w, r)
+	return w
+}
+
+func TestLegalNoticeIsOnlyServedWhenConfigured(t *testing.T) {
+	if w := get("/legal"); w.Code != http.StatusNotFound {
+		t.Fatalf("got %d", w.Code)
+	}
+	if strings.Contains(landingFor("/en", ""), "/en/legal") {
+		t.Fatal("the landing page must not link to a legal notice that does not exist")
+	}
+}
+
+func TestLegalNoticeShowsThePublisherInBothLanguages(t *testing.T) {
+	en := legalPage("/en/legal", "").Body.String()
+	for _, want := range []string{`<html lang="en"`, "Legal notice", "Jane Doe", "jane@example.org", "Acme Hosting, Paris", "Publication director", `hreflang="fr" href="https://stats.example.org/fr/legal"`} {
+		if !strings.Contains(en, want) {
+			t.Errorf("English notice lacks %q", want)
+		}
+	}
+	if fr := legalPage("/legal", "fr-FR").Body.String(); !strings.Contains(fr, "Mentions légales") || !strings.Contains(fr, "Directeur de la publication") {
+		t.Error("/legal must follow a French browser")
+	}
+	if en := legalPage("/legal", "de").Body.String(); !strings.Contains(en, "Legal notice") {
+		t.Error("/legal must default to English")
+	}
+}
+
+func TestLandingLinksToTheLegalNoticeWhenConfigured(t *testing.T) {
+	r := httptest.NewRequest("GET", "/en", nil)
+	w := httptest.NewRecorder()
+	Handler(Options{BaseURL: "https://stats.example.org", Legal: Legal{Name: "Jane Doe"}}).ServeHTTP(w, r)
+	if !strings.Contains(w.Body.String(), `href="/en/legal"`) {
+		t.Fatal("no link to the legal notice")
+	}
+}
+
+func TestLegalNoticeCanSayThePublisherIsAPrivateIndividual(t *testing.T) {
+	for lang, want := range map[string]string{"fr": "identité a été communiquée à l'hébergeur", "en": "identity has been given to the hosting provider"} {
+		r := httptest.NewRequest("GET", "/"+lang+"/legal", nil)
+		w := httptest.NewRecorder()
+		Handler(Options{BaseURL: "https://x.example", Legal: Legal{Name: "xj1.fr", Individual: true}}).ServeHTTP(w, r)
+		if !strings.Contains(strings.ReplaceAll(w.Body.String(), "&#39;", "'"), want) {
+			t.Errorf("%s: lacks %q", lang, want)
+		}
+	}
+	if strings.Contains(legalPage("/en/legal", "").Body.String(), "identity has been given") {
+		t.Error("the note is only for private individuals")
 	}
 }

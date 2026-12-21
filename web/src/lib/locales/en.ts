@@ -413,4 +413,5 @@ export const en: Record<string, string> = {
   'Confirmation impossible': 'Could not confirm',
   'Confirmation en cours…': 'Confirming…',
   'Nous activons votre compte.': 'We are activating your account.',
+  'Aucun pays sur cette période.': 'No country in this period.',
 };

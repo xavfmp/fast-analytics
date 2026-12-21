@@ -54,7 +54,7 @@ docker compose pull && docker compose up -d   # image published on Docker Hub
 docker compose up -d --build
 ```
 
-The image is on Docker Hub: [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` and `0.5.0`, one per release). Source code is on [GitHub](https://github.com/xavfmp/fast-analytics).
+The image is on Docker Hub: [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` and `0.6.0`, one per release). Source code is on [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Open <http://localhost:8080/#/setup> to create the first (admin) account, add a site, then paste this in your page's `<head>`:
 
@@ -76,6 +76,7 @@ For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` an
 | `FA_REGISTRATION` | `invite` | `invite`, `open` or `closed` |
 | `FA_MAX_SITES` | `0` | maximum sites per account (admins are unlimited); `0` = unlimited |
 | `FA_LANDING` | `true` | `false` to skip the landing page: `/` opens the app (sign-in) directly and search engines are told not to index it |
+| `FA_LEGAL_NAME` | empty | Publisher of the instance: enables the legal notice page (`/legal`, `/fr/legal`, `/en/legal`), linked from the landing page. Complete it with `FA_LEGAL_PUBLISHER` (publication director, default: the publisher), `FA_LEGAL_ADDRESS`, `FA_LEGAL_EMAIL`, `FA_LEGAL_HOST` (hosting provider) and `FA_LEGAL_INDIVIDUAL=true` (private person: states that the identity was given to the host) |
 | `FA_DEMO_URL` | empty | Public demo link: shows a "Voir la démo" button on the landing page |
 | `FA_SELF_SITE` | empty | Host name of a site of this instance (e.g. `stats.example.org`): adds the tracking tag to the landing page so it measures its own traffic |
 | `FA_RETENTION_MONTHS` | `12` | Retention of raw hits (hourly rollups are kept) |
@@ -103,4 +104,4 @@ fastanalytics is released under the [GNU AGPL-3.0](LICENSE). If you offer a modi
 
 ## Attributions
 
-IP Geolocation by [DB-IP](https://db-ip.com) (CC BY 4.0 license). Device detection: regular expressions from Matomo Device Detector (LGPL-3.0), see `internal/enrich/ua/NOTICE`.
+Country outlines: [Natural Earth](https://www.naturalearthdata.com) (public domain) via [world-atlas](https://github.com/topojson/world-atlas) (ISC), simplified. IP Geolocation by [DB-IP](https://db-ip.com) (CC BY 4.0 license). Device detection: regular expressions from Matomo Device Detector (LGPL-3.0), see `internal/enrich/ua/NOTICE`.

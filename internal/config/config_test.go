@@ -126,3 +126,10 @@ func TestLandingIsOnByDefaultAndCanBeTurnedOff(t *testing.T) {
 		t.Fatal("expected an error")
 	}
 }
+
+func TestLoadReadsTheLegalNotice(t *testing.T) {
+	c, err := Load(env(map[string]string{"FA_CLICKHOUSE_DSN": "x", "FA_LEGAL_NAME": " Jane Doe ", "FA_LEGAL_EMAIL": "j@example.org", "FA_LEGAL_HOST": "Acme"}))
+	if err != nil || c.LegalName != "Jane Doe" || c.LegalEmail != "j@example.org" || c.LegalHost != "Acme" || c.LegalPublisher != "" {
+		t.Fatalf("%v %+v", err, c)
+	}
+}
