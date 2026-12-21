@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Component } from 'svelte';
+  import { t } from '../lib/i18n';
 
   interface Item { key: string; label: string; href: string; icon?: Component<{ size?: number }> }
   let { items, active }: { items: Item[]; active: string } = $props();
@@ -25,10 +26,10 @@
   });
 </script>
 
-<nav class="tabs" aria-label="Sections" bind:this={nav}>
-  {#each items as t (t.key)}
-    <a href={t.href} aria-current={active === t.key ? 'page' : undefined}>
-      {#if t.icon}<t.icon size={15} />{/if}{t.label}
+<nav class="tabs" aria-label={$t('Sections')} bind:this={nav}>
+  {#each items as it (it.key)}
+    <a href={it.href} aria-current={active === it.key ? 'page' : undefined}>
+      {#if it.icon}<it.icon size={15} />{/if}{$t(it.label)}
     </a>
   {/each}
   <span class="ind" class:ready={ind.ready} style:transform="translateX({ind.x}px)" style:width="{ind.w}px"></span>

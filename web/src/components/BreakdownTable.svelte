@@ -8,6 +8,7 @@
   import { serializeFilters, type Filters } from '../lib/filters';
   import { formatNumber } from '../lib/format';
   import { isFilterable, valueLabel } from '../lib/labels';
+  import { t, tr } from '../lib/i18n';
   import { computeRange } from '../lib/period';
   import type { PeriodKey, Row } from '../lib/types';
 
@@ -41,7 +42,7 @@
       const res = await get<Row[]>(statsUrl(src, 'breakdown', params));
       if (mine === seq) rows = res;
     } catch (e) {
-      if (mine === seq) error = e instanceof ApiError ? e.message : 'Chargement impossible';
+      if (mine === seq) error = e instanceof ApiError ? e.message : tr('Chargement impossible');
     } finally {
       if (mine === seq) loading = false;
     }
@@ -58,13 +59,13 @@
 <section class="card box" class:dim={loading && rows.length > 0}>
   <header class="top">
     {#if tabs}
-      <div class="seg" role="group" aria-label={title}>
-        {#each tabs as t (t.dim)}
-          <button type="button" class:on={dim === t.dim} aria-pressed={dim === t.dim} onclick={() => { sel = t.dim; expanded = false; }}>{t.title}</button>
+      <div class="seg" role="group" aria-label={$t(title)}>
+        {#each tabs as tb (tb.dim)}
+          <button type="button" class:on={dim === tb.dim} aria-pressed={dim === tb.dim} onclick={() => { sel = tb.dim; expanded = false; }}>{$t(tb.title)}</button>
         {/each}
       </div>
-    {:else}<h2>{title}</h2>{/if}
-    <span class="col muted">Visiteurs</span>
+    {:else}<h2>{$t(title)}</h2>{/if}
+    <span class="col muted">{$t('Visiteurs')}</span>
   </header>
   {#if error}
     <p class="error" role="alert">{error}</p>
@@ -77,12 +78,12 @@
   {:else if noData}
     <div class="empty hint">
       <Inbox size={22} />
-      <span class="muted">{hint}</span>
+      <span class="muted">{$t(hint ?? '')}</span>
     </div>
   {:else if !rows.length}
     <div class="empty">
       <Inbox size={22} />
-      <span class="muted">Aucune donnée sur cette période.</span>
+      <span class="muted">{$t('Aucune donnée sur cette période.')}</span>
     </div>
   {:else}
     <ul>
@@ -91,18 +92,18 @@
           <span class="bar" style:width="{(r.visitors / max) * 100}%"></span>
           <ValueIcon {dim} value={r.value} />
           {#if isFilterable(r) && filters[dim] !== r.value}
-            <button class="lnk" title="Filtrer sur « {valueLabel(dim, r.value, r.label)} »" onclick={() => onfilter(dim, r.value)}>
+            <button class="lnk" title={$t('Filtrer sur « {name} »', { name: valueLabel(dim, r.value, r.label) })} onclick={() => onfilter(dim, r.value)}>
               <span class="t">{valueLabel(dim, r.value, r.label)}</span><ListFilter size={13} class="hint" />
             </button>
           {:else}
             <span class="lnk static" class:muted={!isFilterable(r)} title={valueLabel(dim, r.value, r.label)}><span class="t">{valueLabel(dim, r.value, r.label)}</span></span>
           {/if}
-          <span class="num" title="{formatNumber(r.views)} pages vues">{formatNumber(r.visitors)}</span>
+          <span class="num" title={$t('{n} page vue|{n} pages vues', { n: r.views })}>{formatNumber(r.visitors)}</span>
         </li>
       {/each}
     </ul>
     {#if !expanded && rows.length >= limit}
-      <button class="more" onclick={() => (expanded = true)}>Voir plus</button>
+      <button class="more" onclick={() => (expanded = true)}>{$t('Voir plus')}</button>
     {/if}
   {/if}
 </section>

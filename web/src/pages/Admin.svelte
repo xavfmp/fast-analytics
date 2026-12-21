@@ -5,6 +5,7 @@
   import Section from '../components/Section.svelte';
   import { ApiError, get, patch, post } from '../lib/api';
   import { monogram } from '../lib/avatar';
+  import { t, tr } from '../lib/i18n';
   import { me } from '../lib/store';
   import { pushToast } from '../lib/toast';
 
@@ -25,7 +26,7 @@
   async function run(f: () => Promise<unknown>, ok = '') {
     error = '';
     try { await f(); if (ok) pushToast(ok); } catch (e) {
-      const msg = e instanceof ApiError ? e.message : 'Erreur réseau : réessayez dans un instant.';
+      const msg = e instanceof ApiError ? e.message : tr('Erreur réseau : réessayez dans un instant.');
       error = msg;
       pushToast(msg, 'error');
     }
@@ -33,44 +34,44 @@
   const makeInvite = () => run(async () => {
     const r = await post<{ url: string }>('/api/admin/invites', { role: 'user' });
     invite = r.url.replace(/^https?:\/\/[^/]+/, location.origin);
-  }, "Lien d'invitation créé.");
+  }, tr("Lien d'invitation créé."));
   const create = (e: SubmitEvent) => {
     e.preventDefault();
-    return run(async () => { await post('/api/admin/accounts', { email: nEmail, password: nPw, role: nRole }); nEmail = ''; nPw = ''; await refresh(); }, 'Compte créé.');
+    return run(async () => { await post('/api/admin/accounts', { email: nEmail, password: nPw, role: nRole }); nEmail = ''; nPw = ''; await refresh(); }, tr('Compte créé.'));
   };
-  const toggle = (a: Acc) => run(async () => { await patch(`/api/admin/accounts/${a.id}`, { disabled: !a.disabled }); await refresh(); }, a.disabled ? 'Compte réactivé.' : 'Compte désactivé.');
+  const toggle = (a: Acc) => run(async () => { await patch(`/api/admin/accounts/${a.id}`, { disabled: !a.disabled }); await refresh(); }, a.disabled ? tr('Compte réactivé.') : tr('Compte désactivé.'));
   function askPw(a: Acc) { pwFor = a; pw = ''; pwOpen = true; }
   async function savePw(e: SubmitEvent) {
     e.preventDefault();
     if (!pwFor) return;
-    await run(() => patch(`/api/admin/accounts/${pwFor!.id}`, { password: pw }), 'Mot de passe modifié.');
+    await run(() => patch(`/api/admin/accounts/${pwFor!.id}`, { password: pw }), tr('Mot de passe modifié.'));
     if (!error) pwOpen = false;
   }
 </script>
 
 <main class="page">
-  <h1>Administration</h1>
+  <h1>{$t('Administration')}</h1>
 
-  <Section title="Invitation" desc="Génère un lien d'inscription à usage unique, valable 7 jours.">
-    <button class="btn" onclick={makeInvite}>Créer un lien d'invitation</button>
+  <Section title={$t('Invitation')} desc={$t("Génère un lien d'inscription à usage unique, valable 7 jours.")}>
+    <button class="btn" onclick={makeInvite}>{$t("Créer un lien d'invitation")}</button>
     {#if invite}
       <pre class="pre inv">{invite}</pre>
-      <CopyButton text={invite} label="Copier le lien" />
+      <CopyButton text={invite} label={$t('Copier le lien')} />
     {/if}
   </Section>
 
-  <Section title="Comptes">
+  <Section title={$t('Comptes')}>
     <table class="table">
-      <thead><tr><th>Compte</th><th>Rôle</th><th></th></tr></thead>
+      <thead><tr><th>{$t('Compte')}</th><th>{$t('Rôle')}</th><th></th></tr></thead>
       <tbody>
         {#each accounts as a (a.id)}
           {@const m = monogram(a.email)}
           <tr class:off={a.disabled} animate:flip={{ duration: 160 }}>
-            <td><span class="who"><span class="av" style:--h={m.hue} aria-hidden="true">{m.letter}</span><span class="em">{a.email}</span>{#if a.disabled}<span class="badge down">Désactivé</span>{/if}</span></td>
-            <td><span class="badge {a.role === 'admin' ? 'accent' : ''}">{a.role === 'admin' ? 'Admin' : 'Utilisateur'}</span></td>
+            <td><span class="who"><span class="av" style:--h={m.hue} aria-hidden="true">{m.letter}</span><span class="em">{a.email}</span>{#if a.disabled}<span class="badge down">{$t('Désactivé')}</span>{/if}</span></td>
+            <td><span class="badge {a.role === 'admin' ? 'accent' : ''}">{a.role === 'admin' ? $t('Admin') : $t('Utilisateur')}</span></td>
             <td class="r">
-              <button class="btn ghost" onclick={() => askPw(a)}>Mot de passe</button>
-              {#if a.id !== $me?.id}<button class="btn ghost" onclick={() => toggle(a)}>{a.disabled ? 'Réactiver' : 'Désactiver'}</button>{/if}
+              <button class="btn ghost" onclick={() => askPw(a)}>{$t('Mot de passe')}</button>
+              {#if a.id !== $me?.id}<button class="btn ghost" onclick={() => toggle(a)}>{a.disabled ? $t('Réactiver') : $t('Désactiver')}</button>{/if}
             </td>
           </tr>
         {/each}
@@ -79,23 +80,23 @@
   </Section>
 
   <form onsubmit={create}>
-    <Section title="Créer un compte" desc="Crée directement un compte avec un mot de passe initial.">
+    <Section title={$t('Créer un compte')} desc={$t('Crée directement un compte avec un mot de passe initial.')}>
       <div class="cols">
-        <div class="field"><label for="ne">E-mail</label><input id="ne" type="email" required bind:value={nEmail} /></div>
-        <div class="field"><label for="np">Mot de passe (10 caractères minimum)</label><input id="np" type="password" minlength="10" autocomplete="new-password" required bind:value={nPw} /></div>
-        <div class="field"><label for="nr">Rôle</label><select id="nr" bind:value={nRole}><option value="user">Utilisateur</option><option value="admin">Admin</option></select></div>
+        <div class="field"><label for="ne">{$t('E-mail')}</label><input id="ne" type="email" required bind:value={nEmail} /></div>
+        <div class="field"><label for="np">{$t('Mot de passe (10 caractères minimum)')}</label><input id="np" type="password" minlength="10" autocomplete="new-password" required bind:value={nPw} /></div>
+        <div class="field"><label for="nr">{$t('Rôle')}</label><select id="nr" bind:value={nRole}><option value="user">{$t('Utilisateur')}</option><option value="admin">{$t('Admin')}</option></select></div>
       </div>
-      <button class="btn primary">Créer le compte</button>
+      <button class="btn primary">{$t('Créer le compte')}</button>
     </Section>
   </form>
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 </main>
 
-<Dialog bind:open={pwOpen} title="Nouveau mot de passe">
+<Dialog bind:open={pwOpen} title={$t('Nouveau mot de passe')}>
   <form onsubmit={savePw}>
-    <p class="muted lead">Pour {pwFor?.email}. Il devra l'utiliser à sa prochaine connexion.</p>
-    <div class="field"><label for="pwn">Mot de passe (10 caractères minimum)</label><input id="pwn" type="password" minlength="10" autocomplete="new-password" required bind:value={pw} /></div>
-    <div class="actions"><button type="button" class="btn" onclick={() => (pwOpen = false)}>Annuler</button><button class="btn primary">Enregistrer</button></div>
+    <p class="muted lead">{$t("Pour {email}. Il devra l'utiliser à sa prochaine connexion.", { email: pwFor?.email ?? '' })}</p>
+    <div class="field"><label for="pwn">{$t('Mot de passe (10 caractères minimum)')}</label><input id="pwn" type="password" minlength="10" autocomplete="new-password" required bind:value={pw} /></div>
+    <div class="actions"><button type="button" class="btn" onclick={() => (pwOpen = false)}>{$t('Annuler')}</button><button class="btn primary">{$t('Enregistrer')}</button></div>
   </form>
 </Dialog>
 

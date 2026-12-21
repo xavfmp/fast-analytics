@@ -21,6 +21,7 @@
   import { get, siteUrl, statsUrl, type Source } from '../lib/api';
   import { parseFilters, withFilter, type Filters } from '../lib/filters';
   import { formatNumber } from '../lib/format';
+  import { t, tk } from '../lib/i18n';
   import { TABS, hrefFor, type Tab } from '../lib/nav';
   import { availablePeriods } from '../lib/period';
   import { period, route } from '../lib/store';
@@ -82,7 +83,7 @@
         <h1>{site?.domain ?? '\u00a0'}</h1>
         <p class="online muted" aria-live="polite" hidden={tab === 'live'}>
           <span class="dot" class:on={(online ?? 0) > 0}></span>
-          {online === null ? '…' : `${formatNumber(online)} en ligne`}
+          {online === null ? '…' : $t('{n} en ligne', { n: formatNumber(online) })}
         </p>
       </div>
     </div>
@@ -100,19 +101,19 @@
   {:else if tab === 'live'}
     <LiveTab {source} tz={site?.timezone ?? 'UTC'} />
   {:else if tab === 'pages'}
-    <BreakdownPage {source} period={$period} {filters} {onfilter} groups={[{ dim: 'path', title: 'Pages' }]} />
+    <BreakdownPage {source} period={$period} {filters} {onfilter} groups={[{ dim: 'path', title: tk('Pages') }]} />
   {:else if tab === 'sources'}
     <BreakdownPage {source} period={$period} {filters} {onfilter} groups={[
-      { dim: 'referrer', title: 'Sources' },
-      { dim: 'utm_source', title: 'Campagnes (UTM)', tabs: [{ dim: 'utm_source', title: 'Source' }, { dim: 'utm_medium', title: 'Medium' }, { dim: 'utm_campaign', title: 'Campagne' }],
-        hint: 'Aucune campagne détectée. Ajoutez ?utm_source=…&utm_medium=…&utm_campaign=… aux liens que vous partagez pour les suivre ici.' }]} />
+      { dim: 'referrer', title: tk('Sources') },
+      { dim: 'utm_source', title: tk('Campagnes (UTM)'), tabs: [{ dim: 'utm_source', title: tk('Source') }, { dim: 'utm_medium', title: tk('Medium') }, { dim: 'utm_campaign', title: tk('Campagne') }],
+        hint: tk('Aucune campagne détectée. Ajoutez ?utm_source=…&utm_medium=…&utm_campaign=… aux liens que vous partagez pour les suivre ici.') }]} />
   {:else if tab === 'locations'}
     <BreakdownPage {source} period={$period} {filters} {onfilter} map groups={[
-      { dim: 'country', title: 'Pays' }, { dim: 'region', title: 'Région' },
-      { dim: 'city', title: 'Ville' }, { dim: 'asn', title: 'FAI' }]} />
+      { dim: 'country', title: tk('Pays') }, { dim: 'region', title: tk('Région') },
+      { dim: 'city', title: tk('Ville') }, { dim: 'asn', title: tk('FAI') }]} />
   {:else if tab === 'devices'}
     <BreakdownPage {source} period={$period} {filters} {onfilter} groups={[
-      { dim: 'browser', title: 'Navigateur' }, { dim: 'os', title: 'Système' }, { dim: 'device_type', title: 'Appareil' }]} />
+      { dim: 'browser', title: tk('Navigateur') }, { dim: 'os', title: tk('Système') }, { dim: 'device_type', title: tk('Appareil') }]} />
   {:else if tab === 'bots'}
     <BotsTab {source} period={$period} />
   {:else if tab === 'settings' && source.kind === 'site'}

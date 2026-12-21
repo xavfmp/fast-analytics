@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatBucket, formatNumber, niceTicks, tickStep, type Interval } from '../lib/format';
+  import { t } from '../lib/i18n';
   import type { Pt } from '../lib/types';
 
   let { points, interval, tz, dim = false }: { points: Pt[]; interval: Interval; tz: string; dim?: boolean } = $props();
@@ -54,15 +55,15 @@
 
 <div class="chart" class:dim bind:clientWidth={W}>
   <div class="legend" aria-hidden="true">
-    <span><i class="key" style="background: var(--series-1)"></i>Visiteurs</span>
-    <span><i class="key" style="background: var(--series-2)"></i>Pages vues</span>
+    <span><i class="key" style="background: var(--series-1)"></i>{$t('Visiteurs')}</span>
+    <span><i class="key" style="background: var(--series-2)"></i>{$t('Pages vues')}</span>
   </div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <svg
     width={W}
     height={H}
     role="img"
-    aria-label="Visiteurs et pages vues dans le temps. Flèches gauche/droite pour parcourir les valeurs."
+    aria-label={$t('Visiteurs et pages vues dans le temps. Flèches gauche/droite pour parcourir les valeurs.')}
     tabindex="0"
     onpointermove={(e) => (hover = pick(e.clientX, e.currentTarget))}
     onpointerleave={() => (hover = null)}
@@ -75,9 +76,9 @@
         <stop offset="1" stop-color="var(--series-1)" stop-opacity="0" />
       </linearGradient>
     </defs>
-    {#each ticks as t (t)}
-      <line x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} stroke={t === 0 ? 'var(--axis)' : 'var(--grid)'} stroke-width="1" stroke-dasharray={t === 0 ? undefined : '2 4'} />
-      <text x={M.l - 10} y={y(t) + 4} text-anchor="end" class="tick">{formatNumber(t)}</text>
+    {#each ticks as tv (tv)}
+      <line x1={M.l} x2={W - M.r} y1={y(tv)} y2={y(tv)} stroke={tv === 0 ? 'var(--axis)' : 'var(--grid)'} stroke-width="1" stroke-dasharray={tv === 0 ? undefined : '2 4'} />
+      <text x={M.l - 10} y={y(tv) + 4} text-anchor="end" class="tick">{formatNumber(tv)}</text>
     {/each}
     {#each xTicks as i (i)}
       <text x={x(i)} y={H - 8} text-anchor="middle" class="tick">{formatBucket(points[i].t, interval, tz)}</text>
@@ -106,8 +107,8 @@
   {#if hover !== null && hp}
     <div class="tip card" class:flip style="left: {x(hover)}px" role="status">
       <div class="when">{formatBucket(hp.t, interval, tz, true)}</div>
-      <div class="row"><i class="key" style="background: var(--series-1)"></i><span class="lbl">Visiteurs</span><b>{formatNumber(hp.visitors)}</b><em>{delta(hp.visitors, hprev?.visitors)}</em></div>
-      <div class="row"><i class="key" style="background: var(--series-2)"></i><span class="lbl">Pages vues</span><b>{formatNumber(hp.views)}</b><em>{delta(hp.views, hprev?.views)}</em></div>
+      <div class="row"><i class="key" style="background: var(--series-1)"></i><span class="lbl">{$t('Visiteurs')}</span><b>{formatNumber(hp.visitors)}</b><em>{delta(hp.visitors, hprev?.visitors)}</em></div>
+      <div class="row"><i class="key" style="background: var(--series-2)"></i><span class="lbl">{$t('Pages vues')}</span><b>{formatNumber(hp.views)}</b><em>{delta(hp.views, hprev?.views)}</em></div>
     </div>
   {/if}
 </div>

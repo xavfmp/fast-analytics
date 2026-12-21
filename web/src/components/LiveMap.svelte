@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { createMap, esc, L } from '../lib/leafletBase';
-  import { formatNumber } from '../lib/format';
+  import { t, tr } from '../lib/i18n';
   import { valueLabel } from '../lib/labels';
   import type { LivePoint } from '../lib/live';
 
@@ -17,7 +17,7 @@
     if (!map || !layer) return;
     layer.clearLayers();
     for (const p of pts) {
-      const tip = `<b>${esc(p.city)}, ${esc(valueLabel('country', p.country))}</b><br>${formatNumber(p.count)} ${p.count > 1 ? 'visites' : 'visite'} récentes`;
+      const tip = `<b>${esc(p.city)}, ${esc(valueLabel('country', p.country))}</b><br>${tr('{n} visite récente|{n} visites récentes', { n: p.count })}`;
       L.circleMarker([p.lat, p.lon], { radius: 5 + Math.min(7, Math.sqrt(p.count) * 2), className: 'fa-live', weight: 2 }).bindTooltip(tip, { direction: 'top' }).addTo(layer);
       if (p.fresh) L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html: '<div class="fa-ping"></div>', iconSize: [14, 14] }), interactive: false, keyboard: false }).addTo(layer);
     }
@@ -46,11 +46,11 @@
 </script>
 
 <section class="card box">
-  <header><h2>Visites récentes</h2><span class="muted sub">30 dernières minutes</span></header>
+  <header><h2>{$t('Visites récentes')}</h2><span class="muted sub">{$t('30 dernières minutes')}</span></header>
   <div class="frame">
     <div class="leaf fa-map" bind:this={el}></div>
     {#if loaded && !points.length}
-      <p class="none card muted">Aucune visite localisée pour l'instant.</p>
+      <p class="none card muted">{$t("Aucune visite localisée pour l'instant.")}</p>
     {/if}
   </div>
 </section>

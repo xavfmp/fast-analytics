@@ -4,6 +4,7 @@
   import { get, statsUrl } from '../lib/api';
   import { monogram } from '../lib/avatar';
   import { formatNumber } from '../lib/format';
+  import { t } from '../lib/i18n';
   import { computeRange } from '../lib/period';
   import { sparkPath } from '../lib/spark';
   import type { Site, SummaryRes } from '../lib/types';
@@ -34,7 +35,7 @@
   </div>
   <div class="body">
     {#if sum}
-      <div class="kpi"><span class="v num">{formatNumber(sum.visitors)}</span><span class="muted">visiteurs · 7 jours</span></div>
+      <div class="kpi"><span class="v num">{formatNumber(sum.visitors)}</span><span class="muted">{$t('visiteurs · 7 jours')}</span></div>
       {#if spark.line}
         <svg viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id={gid} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.22" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></linearGradient></defs>
@@ -42,7 +43,7 @@
         </svg>
       {/if}
     {:else if failed}
-      <span class="muted">Statistiques indisponibles</span>
+      <span class="muted">{$t('Statistiques indisponibles')}</span>
     {:else}
       <Skeleton w="70px" h="28px" r="8px" /><Skeleton w="100%" h="40px" r="8px" />
     {/if}

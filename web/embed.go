@@ -46,10 +46,16 @@ func Handler(o Options) http.Handler {
 		case "sitemap.xml":
 			serveText(w, r, "application/xml; charset=utf-8", o.sitemap())
 			return
-		case "":
+		case "", "en", "fr":
 			w.Header().Add("Vary", "Cookie")
 			if c, err := r.Cookie(o.SessionCookie); err != nil || c.Value == "" {
-				page, err := o.landingHTML()
+				// English unless the browser asks for French; /fr and /en are fixed.
+				lang := p
+				if p == "" {
+					lang = acceptLang(r.Header.Get("Accept-Language"))
+					w.Header().Add("Vary", "Accept-Language")
+				}
+				page, err := o.landingHTML(lang)
 				if err != nil {
 					http.Error(w, "internal error", http.StatusInternalServerError)
 					return
@@ -81,4 +87,12 @@ func Handler(o Options) http.Handler {
 		}
 		serveIndex(w)
 	})
+}
+
+// acceptLang is "fr" when the browser's first language is French, else "en".
+func acceptLang(h string) string {
+	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(h)), "fr") {
+		return "fr"
+	}
+	return "en"
 }

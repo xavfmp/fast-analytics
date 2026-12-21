@@ -18,6 +18,7 @@ Try it without installing anything: [live demo](https://fastanalytics.xj1.fr/#/p
 - **Tracking script under 1 KB** (589 bytes), honoring Do Not Track and Global Privacy Control.
 - **Multi-account**: each account manages its own sites; read-only public link per site; API tokens.
 - **Modern UI** (Svelte, light/dark theme, mobile) embedded in a single Go binary, with a real-time Live tab.
+- **English and French**: interface, API documentation, e-mails and landing page (`/` is English by default and French when the browser asks for it; `/en` and `/fr` force a language, with `hreflang` and a sitemap). The language follows the browser and can be changed from the header.
 - **Local geolocation** (city, region, country, ISP) using DB-IP Lite, plus browser/OS/device and bot detection, with no third-party service.
 - **Bots tab**: identified robots (Googlebot, Bingbot, GPTBot, ChatGPT-User, Meta AI, Censys, Shodan, SEO crawlers, social previews, tools…) are counted apart, by name and category, with no IP address, and kept out of the visitor statistics. Only robots that run the script or load the pixel are visible.
 - Storage: **ClickHouse** for hits (hourly rollups through materialized views), **SQLite** for accounts and sites.
@@ -53,7 +54,7 @@ docker compose pull && docker compose up -d   # image published on Docker Hub
 docker compose up -d --build
 ```
 
-The image is on Docker Hub: [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` and `0.3.0`, one per release). Source code is on [GitHub](https://github.com/xavfmp/fast-analytics).
+The image is on Docker Hub: [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` and `0.4.0`, one per release). Source code is on [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Open <http://localhost:8080/#/setup> to create the first (admin) account, add a site, then paste this in your page's `<head>`:
 
@@ -79,7 +80,7 @@ For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` an
 | `FA_RETENTION_MONTHS` | `12` | Retention of raw hits (hourly rollups are kept) |
 | `FA_GEO_AUTO_UPDATE` | `true` | Download/refresh the DB-IP Lite databases monthly |
 
-Compose file variables: `FA_CH_PASSWORD`, `FA_PUBLISH` (default `127.0.0.1:8080`). The web interface is in French.
+Compose file variables: `FA_CH_PASSWORD`, `FA_PUBLISH` (default `127.0.0.1:8080`). The web interface is available in English and French.
 
 ## Development
 

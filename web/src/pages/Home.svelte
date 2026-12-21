@@ -5,6 +5,7 @@
   import Logo from '../components/Logo.svelte';
   import SiteCard from '../components/SiteCard.svelte';
   import { ApiError, get, post } from '../lib/api';
+  import { t, tr } from '../lib/i18n';
   import { authStatus, me, navigate, sites } from '../lib/store';
   import { siteQuota } from '../lib/quota';
   import type { Site } from '../lib/types';
@@ -37,7 +38,7 @@
       domain = '';
       sites.set(await get<Site[]>('/api/sites'));
     } catch (err) {
-      error = err instanceof ApiError ? (err.status === 403 ? 'Limite de sites atteinte : supprimez un site pour en ajouter un autre.' : err.message) : 'Erreur réseau : réessayez dans un instant.';
+      error = err instanceof ApiError ? (err.status === 403 ? tr('Limite de sites atteinte : supprimez un site pour en ajouter un autre.') : err.message) : tr('Erreur réseau : réessayez dans un instant.');
     } finally {
       busy = false;
     }
@@ -52,52 +53,52 @@
 <main class="page">
   <div class="head">
     <div>
-      <h1>Vos sites</h1>
-      {#if $sites.length}<p class="muted sub">{quota.limited ? quota.label : `${$sites.length} ${$sites.length > 1 ? 'sites suivis' : 'site suivi'}`}</p>{/if}
+      <h1>{$t('Vos sites')}</h1>
+      {#if $sites.length}<p class="muted sub">{quota.limited ? quota.label : $t('{n} site suivi|{n} sites suivis', { n: $sites.length })}</p>{/if}
     </div>
-    {#if $sites.length}<button class="btn primary" onclick={openDialog} disabled={quota.full} title={quota.full ? 'Limite de sites atteinte' : undefined}><Plus size={16} />Ajouter un site</button>{/if}
+    {#if $sites.length}<button class="btn primary" onclick={openDialog} disabled={quota.full} title={quota.full ? $t('Limite de sites atteinte') : undefined}><Plus size={16} />{$t('Ajouter un site')}</button>{/if}
   </div>
 
   {#if $sites.length}
     <div class="grid">
       {#each $sites as s (s.id)}<SiteCard site={s} />{/each}
-      {#if !quota.full}<button class="card add" onclick={openDialog}><span class="plus"><Plus size={18} /></span>Ajouter un site</button>{/if}
+      {#if !quota.full}<button class="card add" onclick={openDialog}><span class="plus"><Plus size={18} /></span>{$t('Ajouter un site')}</button>{/if}
     </div>
   {:else}
     <section class="card welcome">
       <Logo size={44} />
-      <h2>Commencez à mesurer votre audience</h2>
-      <p class="muted">Ajoutez votre premier site, collez un script de moins de 1 Ko dans son <code>&lt;head&gt;</code> : pas de cookie, pas de bandeau de consentement.</p>
-      <button class="btn primary" onclick={openDialog}><Plus size={16} />Ajouter mon premier site</button>
+      <h2>{$t('Commencez à mesurer votre audience')}</h2>
+      <p class="muted">{$t('Ajoutez votre premier site, collez un script de moins de 1 Ko dans son')} <code>&lt;head&gt;</code> {$t(': pas de cookie, pas de bandeau de consentement.')}</p>
+      <button class="btn primary" onclick={openDialog}><Plus size={16} />{$t('Ajouter mon premier site')}</button>
     </section>
   {/if}
 </main>
 
 <dialog bind:this={dlg} class="modal card" aria-labelledby="dlg-title" onclick={(e) => { if (e.target === dlg) closeDialog(); }}>
-  <button class="close btn ghost" aria-label="Fermer" onclick={closeDialog}><X size={16} /></button>
+  <button class="close btn ghost" aria-label={$t('Fermer')} onclick={closeDialog}><X size={16} /></button>
   {#if !created}
     <form onsubmit={add}>
-      <h2 id="dlg-title">Ajouter un site</h2>
-      <p class="muted lead">Indiquez le domaine à suivre et son fuseau horaire : les statistiques journalières s'y alignent.</p>
+      <h2 id="dlg-title">{$t('Ajouter un site')}</h2>
+      <p class="muted lead">{$t("Indiquez le domaine à suivre et son fuseau horaire : les statistiques journalières s'y alignent.")}</p>
       <div class="field">
-        <label for="dom">Domaine</label>
-        <input id="dom" placeholder="exemple.com" required autocomplete="off" bind:value={domain} />
+        <label for="dom">{$t('Domaine')}</label>
+        <input id="dom" placeholder={$t('exemple.com')} required autocomplete="off" bind:value={domain} />
       </div>
       <div class="field">
-        <label for="tz">Fuseau horaire</label>
+        <label for="tz">{$t('Fuseau horaire')}</label>
         <select id="tz" bind:value={timezone}>
           {#each zones as z (z)}<option value={z}>{z}</option>{/each}
         </select>
       </div>
       {#if error}<p class="error" role="alert">{error}</p>{/if}
-      <div class="actions"><button type="button" class="btn" onclick={closeDialog}>Annuler</button><button class="btn primary" disabled={busy}>{busy ? 'Ajout…' : 'Ajouter le site'}</button></div>
+      <div class="actions"><button type="button" class="btn" onclick={closeDialog}>{$t('Annuler')}</button><button class="btn primary" disabled={busy}>{busy ? $t('Ajout…') : $t('Ajouter le site')}</button></div>
     </form>
   {:else}
     <div>
-      <h2 id="dlg-title">Installer sur {created.domain}</h2>
-      <p class="muted lead">Collez ce script dans le <code>&lt;head&gt;</code> de chaque page. Il pèse moins de 1 Ko et n'utilise aucun cookie.</p>
+      <h2 id="dlg-title">{$t('Installer sur {domain}', { domain: created.domain })}</h2>
+      <p class="muted lead">{$t('Collez ce script dans le')} <code>&lt;head&gt;</code> {$t("de chaque page. Il pèse moins de 1 Ko et n'utilise aucun cookie.")}</p>
       <pre>{snippet}</pre>
-      <div class="actions"><CopyButton text={snippet} label="Copier le script" /><button class="btn primary" onclick={open}>Ouvrir le tableau de bord</button></div>
+      <div class="actions"><CopyButton text={snippet} label={$t('Copier le script')} /><button class="btn primary" onclick={open}>{$t('Ouvrir le tableau de bord')}</button></div>
     </div>
   {/if}
 </dialog>

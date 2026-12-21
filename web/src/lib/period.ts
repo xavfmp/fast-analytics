@@ -1,14 +1,15 @@
+import { tk } from './i18n';
 import type { PeriodKey, Range } from './types';
 
 export const PERIODS: { key: PeriodKey; label: string }[] = [
-  { key: 'today', label: "Aujourd'hui" },
-  { key: '7d', label: '7 jours' },
-  { key: '30d', label: '30 jours' },
-  { key: '90d', label: '90 jours' },
-  { key: '12m', label: '12 mois' },
-  { key: '24m', label: '2 ans' },
-  { key: '36m', label: '3 ans' },
-  { key: '60m', label: '5 ans' },
+  { key: 'today', label: tk("Aujourd'hui") },
+  { key: '7d', label: tk('7 jours') },
+  { key: '30d', label: tk('30 jours') },
+  { key: '90d', label: tk('90 jours') },
+  { key: '12m', label: tk('12 mois') },
+  { key: '24m', label: tk('2 ans') },
+  { key: '36m', label: tk('3 ans') },
+  { key: '60m', label: tk('5 ans') },
 ];
 
 const MONTHS: Partial<Record<PeriodKey, number>> = { '12m': 12, '24m': 24, '36m': 36, '60m': 60 };

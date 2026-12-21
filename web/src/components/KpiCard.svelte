@@ -5,6 +5,7 @@
   import Skeleton from './Skeleton.svelte';
   import { countUp } from '../lib/countup';
   import { formatDelta, formatNumber, previousCaption } from '../lib/format';
+  import { t } from '../lib/i18n';
   import { sparkPath } from '../lib/spark';
 
   let { label, value, prev, loading = false, refreshing = false, series = [], color = 'var(--series-1)' }: {
@@ -12,7 +13,7 @@
   } = $props();
 
   const d = $derived(formatDelta(value, prev));
-  const text = $derived(d.pct === null ? (d.sign === 'up' ? 'Nouveau' : '—') : `${d.pct > 0 ? '+' : d.pct < 0 ? '−' : ''}${Math.abs(d.pct)} %`);
+  const text = $derived(d.pct === null ? (d.sign === 'up' ? $t('Nouveau') : '—') : `${d.pct > 0 ? '+' : d.pct < 0 ? '−' : ''}${Math.abs(d.pct)}${$t('\u00a0%')}`);
   const spark = $derived(sparkPath(series, 132, 44, 3));
   const gid = `kg-${Math.random().toString(36).slice(2, 8)}`;
 </script>
@@ -23,7 +24,7 @@
     <div class="sk"><Skeleton w="120px" h="38px" r="8px" /><Skeleton w="90px" h="20px" r="10px" /></div>
   {:else}
     <div class="value num" use:countUp={{ value, format: formatNumber }}>{formatNumber(value)}</div>
-    <div class="delta {d.sign}" title="Par rapport à la période précédente de même durée ({formatNumber(prev)})">
+    <div class="delta {d.sign}" title={$t('Par rapport à la période précédente de même durée ({n})', { n: formatNumber(prev) })}>
       <span class="badge {d.sign === 'flat' ? '' : d.sign}">
         {#if d.sign === 'up'}<TrendingUp size={13} />{:else if d.sign === 'down'}<TrendingDown size={13} />{:else}<Minus size={13} />{/if}
         {text}

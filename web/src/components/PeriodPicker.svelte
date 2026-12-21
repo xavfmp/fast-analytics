@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n';
   import type { PeriodKey } from '../lib/types';
 
   let { periods, value, onchange }: { periods: { key: PeriodKey; label: string }[]; value: PeriodKey; onchange: (k: PeriodKey) => void } = $props();
@@ -19,10 +20,10 @@
   });
 </script>
 
-<div class="seg" role="group" aria-label="Période" bind:this={root}>
+<div class="seg" role="group" aria-label={$t('Période')} bind:this={root}>
   <span class="pill" class:ready={pill.ready} style:transform="translateX({pill.x}px)" style:width="{pill.w}px"></span>
   {#each periods as p (p.key)}
-    <button type="button" aria-pressed={value === p.key} onclick={() => onchange(p.key)}>{p.label}</button>
+    <button type="button" aria-pressed={value === p.key} onclick={() => onchange(p.key)}>{$t(p.label)}</button>
   {/each}
 </div>
 

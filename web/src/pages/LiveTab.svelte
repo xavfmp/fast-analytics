@@ -6,6 +6,7 @@
   import { countUp } from '../lib/countup';
   import { ApiError, get, statsUrl, type Source } from '../lib/api';
   import { formatNumber } from '../lib/format';
+  import { intlTag, t, tr } from '../lib/i18n';
   import { valueLabel } from '../lib/labels';
   import LiveMap from '../components/LiveMap.svelte';
   import { fresh, livePoints, nextDelay, type LiveRes } from '../lib/live';
@@ -36,7 +37,7 @@
       }
     } catch (e) {
       ok = false;
-      if (mine === seq) error = e instanceof ApiError ? e.message : 'Connexion perdue, nouvelle tentative…';
+      if (mine === seq) error = e instanceof ApiError ? e.message : tr('Connexion perdue, nouvelle tentative…');
     }
     schedule(ok);
   }
@@ -69,9 +70,9 @@
   const maxPage = $derived(Math.max(1, ...(data?.top_pages ?? []).map((r) => r.visitors)));
   const maxCountry = $derived(Math.max(1, ...(data?.top_countries ?? []).map((r) => r.visitors)));
   const clock = (iso: string, secs = true) =>
-    new Date(iso).toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit', ...(secs ? { second: '2-digit' } : {}) });
+    new Date(iso).toLocaleTimeString(intlTag(), { timeZone: tz, hour: '2-digit', minute: '2-digit', ...(secs ? { second: '2-digit' } : {}) });
   const place = (h: { city: string; country: string }) =>
-    [h.city, h.country ? valueLabel('country', h.country) : ''].filter(Boolean).join(', ') || 'Inconnu';
+    [h.city, h.country ? valueLabel('country', h.country) : ''].filter(Boolean).join(', ') || tr('Inconnu');
   const hover = $state<{ i: number | null }>({ i: null });
 </script>
 
@@ -80,16 +81,16 @@
 
   <div class="band">
     <section class="card now" aria-live="polite">
-      <span class="lbl"><span class="dot" class:on={(data?.online ?? 0) > 0}></span>En ligne</span>
+      <span class="lbl"><span class="dot" class:on={(data?.online ?? 0) > 0}></span>{$t('En ligne')}</span>
       {#if data}<span class="n num" use:countUp={{ value: data.online, format: formatNumber, duration: 400 }}>{formatNumber(data.online)}</span>{:else}<span class="n"><Skeleton w="72px" h="60px" r="10px" /></span>{/if}
-      <span class="muted sub">visiteurs, 5 dernières minutes</span>
+      <span class="muted sub">{$t('visiteurs, 5 dernières minutes')}</span>
     </section>
 
     <section class="card chart">
-      <div class="cap"><h2>Pages vues par minute</h2><span class="muted hint" aria-live="polite">
-        {#if hover.i !== null && bars[hover.i]}{clock(bars[hover.i].p.t, false)} · <b>{formatNumber(bars[hover.i].p.views)}</b> pages vues{:else}30 dernières minutes{/if}
+      <div class="cap"><h2>{$t('Pages vues par minute')}</h2><span class="muted hint" aria-live="polite">
+        {#if hover.i !== null && bars[hover.i]}{clock(bars[hover.i].p.t, false)} · <b>{formatNumber(bars[hover.i].p.views)}</b> {$t('pages vues')}{:else}{$t('30 dernières minutes')}{/if}
       </span></div>
-      <div class="bars" role="img" aria-label="Pages vues par minute sur les 30 dernières minutes" onpointerleave={() => (hover.i = null)}>
+      <div class="bars" role="img" aria-label={$t('Pages vues par minute sur les 30 dernières minutes')} onpointerleave={() => (hover.i = null)}>
         {#each bars as b, i (b.p.t)}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="col" class:dimmed={hover.i !== null && hover.i !== i} onpointerenter={() => (hover.i = i)}>
@@ -105,24 +106,24 @@
     <LiveMap {points} loaded={data !== null} />
     <div class="tops">
     <section class="card box">
-      <h2>Pages en ce moment</h2>
+      <h2>{$t('Pages en ce moment')}</h2>
       {#each data?.top_pages ?? [] as r (r.value)}
         <div class="line"><span class="fill" style:width="{(r.visitors / maxPage) * 100}%"></span><span class="v" title={r.value}>{r.value}</span><span class="num">{formatNumber(r.visitors)}</span></div>
-      {:else}<p class="muted empty">{data ? "Rien pour l'instant." : '…'}</p>{/each}
+      {:else}<p class="muted empty">{data ? $t("Rien pour l'instant.") : '…'}</p>{/each}
     </section>
     <section class="card box">
-      <h2>Pays en ce moment</h2>
+      <h2>{$t('Pays en ce moment')}</h2>
       {#each data?.top_countries ?? [] as r (r.value)}
         <div class="line"><span class="fill" style:width="{(r.visitors / maxCountry) * 100}%"></span><ValueIcon dim="country" value={r.value} size={18} /><span class="v">{valueLabel('country', r.value)}</span><span class="num">{formatNumber(r.visitors)}</span></div>
-      {:else}<p class="muted empty">{data ? "Rien pour l'instant." : '…'}</p>{/each}
+      {:else}<p class="muted empty">{data ? $t("Rien pour l'instant.") : '…'}</p>{/each}
     </section>
   </div>
   </div>
 
   <section class="card box feed">
-    <div class="feedhead"><h2>Dernières visites</h2>{#if data && data.recent.length}<span class="muted hint">{data.recent.length} sur les 30 dernières minutes</span>{/if}</div>
+    <div class="feedhead"><h2>{$t('Dernières visites')}</h2>{#if data && data.recent.length}<span class="muted hint">{$t('{n} sur les 30 dernières minutes', { n: data.recent.length })}</span>{/if}</div>
     {#if data && !data.recent.length}
-      <div class="empty0"><Inbox size={22} /><span class="muted">Aucune visite sur les 30 dernières minutes.</span></div>
+      <div class="empty0"><Inbox size={22} /><span class="muted">{$t('Aucune visite sur les 30 dernières minutes.')}</span></div>
     {:else if data}
       <ul>
         {#each feed as h, i (h.t + h.path + h.city + i)}
@@ -131,13 +132,13 @@
             <ValueIcon dim="country" value={h.country} size={22} />
             <span class="what">
               <span class="path" title={h.path}>{h.path}</span>
-              <span class="muted meta">{place(h)} · {h.device_type ? valueLabel('device_type', h.device_type) : '—'}{h.browser ? ' · ' + h.browser : ''}{h.referrer ? ' · depuis ' + h.referrer : ''}</span>
+              <span class="muted meta">{place(h)} · {h.device_type ? valueLabel('device_type', h.device_type) : '—'}{h.browser ? ' · ' + h.browser : ''}{h.referrer ? ' · ' + $t('depuis {site}', { site: h.referrer }) : ''}</span>
             </span>
           </li>
         {/each}
       </ul>
       {#if data.recent.length > FEED}
-        <button class="more" onclick={() => (showAll = !showAll)}>{showAll ? 'Voir moins' : `Voir les ${data.recent.length - FEED} autres`}</button>
+        <button class="more" onclick={() => (showAll = !showAll)}>{showAll ? $t('Voir moins') : $t('Voir les {n} autres', { n: data.recent.length - FEED })}</button>
       {/if}
     {:else}
       <div class="sk">{#each [0, 1, 2, 3] as k (k)}<Skeleton w="100%" h="38px" r="8px" />{/each}</div>

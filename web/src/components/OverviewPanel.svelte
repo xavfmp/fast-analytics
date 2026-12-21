@@ -7,6 +7,7 @@
   import { ApiError, get, statsUrl, type Source } from '../lib/api';
   import { serializeFilters, type Filters } from '../lib/filters';
   import { formatBucket, formatNumber } from '../lib/format';
+  import { t, tk, tr } from '../lib/i18n';
   import { computeRange } from '../lib/period';
   import type { PeriodKey, Pt, SummaryRes } from '../lib/types';
 
@@ -31,7 +32,7 @@
       const res = await get<SummaryRes>(statsUrl(src, 'summary', params));
       if (mine === seq) summary = res;
     } catch (e) {
-      if (mine === seq) error = e instanceof ApiError ? e.message : 'Impossible de charger les statistiques';
+      if (mine === seq) error = e instanceof ApiError ? e.message : tr('Impossible de charger les statistiques');
     } finally {
       if (mine === seq) loading = false;
     }
@@ -51,16 +52,16 @@
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
 <div class="kpis">
-  <KpiCard label="Visiteurs" value={summary?.visitors ?? 0} prev={summary?.previous.visitors ?? 0} loading={summary === null && loading} refreshing={summary !== null && loading} series={points.map((p) => p.visitors)} />
-  <KpiCard label="Pages vues" value={summary?.views ?? 0} prev={summary?.previous.views ?? 0} loading={summary === null && loading} refreshing={summary !== null && loading} series={points.map((p) => p.views)} color="var(--series-2)" />
+  <KpiCard label={$t('Visiteurs')} value={summary?.visitors ?? 0} prev={summary?.previous.visitors ?? 0} loading={summary === null && loading} refreshing={summary !== null && loading} series={points.map((p) => p.visitors)} />
+  <KpiCard label={$t('Pages vues')} value={summary?.views ?? 0} prev={summary?.previous.views ?? 0} loading={summary === null && loading} refreshing={summary !== null && loading} series={points.map((p) => p.views)} color="var(--series-2)" />
 </div>
 
 <section class="card panel">
   <div class="panel-head">
-    <h2>Évolution</h2>
-    <div class="toggle" role="group" aria-label="Affichage">
-      <button class:on={view === 'chart'} aria-pressed={view === 'chart'} onclick={() => (view = 'chart')}>Graphique</button>
-      <button class:on={view === 'table'} aria-pressed={view === 'table'} onclick={() => (view = 'table')}>Tableau</button>
+    <h2>{$t('Évolution')}</h2>
+    <div class="toggle" role="group" aria-label={$t('Affichage')}>
+      <button class:on={view === 'chart'} aria-pressed={view === 'chart'} onclick={() => (view = 'chart')}>{$t('Graphique')}</button>
+      <button class:on={view === 'table'} aria-pressed={view === 'table'} onclick={() => (view = 'table')}>{$t('Tableau')}</button>
     </div>
   </div>
   {#if summary === null && loading}
@@ -68,15 +69,15 @@
   {:else if empty}
     <div class="empty">
       <svg width="56" height="40" viewBox="0 0 56 40" fill="none" aria-hidden="true"><path d="M2 34h52" stroke="var(--axis)" stroke-width="2" stroke-linecap="round"/><path d="M6 28l12-10 10 7 14-16 8 6" stroke="var(--ink-3)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 6"/></svg>
-      <b>Pas encore de visites sur cette période</b>
-      <span class="muted">Les chiffres apparaissent dès la première page vue. Essayez une période plus large.</span>
+      <b>{$t('Pas encore de visites sur cette période')}</b>
+      <span class="muted">{$t('Les chiffres apparaissent dès la première page vue. Essayez une période plus large.')}</span>
     </div>
   {:else if view === 'chart'}
     <Chart {points} {interval} {tz} dim={loading} />
   {:else}
     <div class="tablewrap" class:dim={loading}>
       <table>
-        <thead><tr><th>Période</th><th class="num">Visiteurs</th><th class="num">Pages vues</th></tr></thead>
+        <thead><tr><th>{$t('Période')}</th><th class="num">{$t('Visiteurs')}</th><th class="num">{$t('Pages vues')}</th></tr></thead>
         <tbody>
           {#each points as p (p.t.getTime())}
             <tr><td>{formatBucket(p.t, interval, tz, true)}</td><td class="num">{formatNumber(p.visitors)}</td><td class="num">{formatNumber(p.views)}</td></tr>
@@ -86,14 +87,14 @@
     </div>
   {/if}
   {#if interval === 'week' || interval === 'month'}
-    <p class="note muted">Les visiteurs sont dédoublonnés sur toute la période : la somme des points peut dépasser le total.</p>
+    <p class="note muted">{$t('Les visiteurs sont dédoublonnés sur toute la période : la somme des points peut dépasser le total.')}</p>
   {/if}
 </section>
 
 <div class="tops">
-  <BreakdownTable {source} dim="path" title="Pages" {period} {filters} {onfilter} limit={5} />
-  <BreakdownTable {source} dim="referrer" title="Sources" {period} {filters} {onfilter} limit={5} />
-  <BreakdownTable {source} dim="country" title="Pays" {period} {filters} {onfilter} limit={5} />
+  <BreakdownTable {source} dim="path" title={tk('Pages')} {period} {filters} {onfilter} limit={5} />
+  <BreakdownTable {source} dim="referrer" title={tk('Sources')} {period} {filters} {onfilter} limit={5} />
+  <BreakdownTable {source} dim="country" title={tk('Pays')} {period} {filters} {onfilter} limit={5} />
 </div>
 
 <style>

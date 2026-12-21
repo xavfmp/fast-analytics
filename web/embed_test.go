@@ -3,6 +3,7 @@ package web
 import (
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -15,6 +16,7 @@ func serve(o Options, path string, cookie bool, method string) *httptest.Respons
 		o.Registration = "invite"
 	}
 	r := httptest.NewRequest(method, path, nil)
+	r.Header.Set("Accept-Language", "fr-FR") // the page tests below read the French wording
 	if cookie {
 		r.AddCookie(&http.Cookie{Name: "fa_session", Value: "stale"})
 	}
@@ -62,7 +64,7 @@ func TestRootWithoutCookieServesTheLandingPage(t *testing.T) {
 	if !strings.Contains(w.Header().Get("Vary"), "Cookie") {
 		t.Fatal("/ must vary on Cookie")
 	}
-	if !strings.Contains(b, `<link rel="canonical" href="https://stats.example.org/">`) {
+	if !strings.Contains(b, `<link rel="canonical" href="https://stats.example.org/fr">`) {
 		t.Fatal("missing canonical")
 	}
 	if !strings.Contains(b, `href="/app#/login"`) {
@@ -187,5 +189,96 @@ func TestLandingTracksItselfOnlyWhenConfigured(t *testing.T) {
 	b := serve(Options{BaseURL: "https://stats.example.org", SelfSite: "stats.example.org"}, "/", false, "GET").Body.String()
 	if !strings.Contains(b, `<script defer data-domain="stats.example.org" src="https://stats.example.org/a.js"></script>`) {
 		t.Fatal("missing tracking tag")
+	}
+}
+
+func TestEnglishLandingPage(t *testing.T) {
+	w := serve(Options{}, "/en", false, "GET")
+	b := w.Body.String()
+	if w.Code != 200 || !strings.Contains(b, `<html lang="en"`) || !strings.Contains(b, "data-landing") {
+		t.Fatalf("%d %.120q", w.Code, b)
+	}
+	for _, want := range []string{"Your site statistics, with no cookie and no banner.", "Sign in", `rel="canonical" href="https://stats.example.org/en"`, `hreflang="fr" href="https://stats.example.org/fr"`, `og:locale" content="en_GB"`, "Français", "9,840", "/pricing"} {
+		if !strings.Contains(b, want) {
+			t.Errorf("English page lacks %q", want)
+		}
+	}
+	for _, french := range []string{"Se connecter", "Respecter vos visiteurs", "sans cookie ni bandeau", "9 840"} {
+		if strings.Contains(b, french) {
+			t.Errorf("English page still has %q", french)
+		}
+	}
+}
+
+func landingFor(path, acceptLanguage string) string {
+	r := httptest.NewRequest("GET", path, nil)
+	if acceptLanguage != "" {
+		r.Header.Set("Accept-Language", acceptLanguage)
+	}
+	w := httptest.NewRecorder()
+	Handler(Options{BaseURL: "https://stats.example.org", Registration: "invite"}).ServeHTTP(w, r)
+	return w.Body.String()
+}
+
+func TestRootIsEnglishUnlessTheBrowserAsksForFrench(t *testing.T) {
+	for in, want := range map[string]string{"": `<html lang="en"`, "de-DE,de;q=0.9": `<html lang="en"`, "en-GB,en;q=0.9": `<html lang="en"`, "fr-FR,fr;q=0.9,en;q=0.8": `<html lang="fr"`} {
+		if b := landingFor("/", in); !strings.Contains(b, want) {
+			t.Errorf("Accept-Language %q: want %s", in, want)
+		}
+	}
+	w := serve(Options{}, "/", false, "GET")
+	if !strings.Contains(strings.Join(w.Header().Values("Vary"), ","), "Accept-Language") {
+		t.Error("/ must vary on Accept-Language")
+	}
+}
+
+func TestFrenchLandingPageAtFr(t *testing.T) {
+	b := landingFor("/fr", "en")
+	for _, want := range []string{`<html lang="fr"`, "Se connecter", `rel="canonical" href="https://stats.example.org/fr"`, `hreflang="en" href="https://stats.example.org/en"`, `hreflang="x-default" href="https://stats.example.org/"`, `og:locale" content="fr_FR"`, "9 840", "English"} {
+		if !strings.Contains(b, want) {
+			t.Errorf("French page lacks %q", want)
+		}
+	}
+}
+
+func TestEnglishLandingWithSessionCookieServesTheApp(t *testing.T) {
+	if b := serve(Options{}, "/en", true, "GET").Body.String(); strings.Contains(b, "data-landing") {
+		t.Fatal("a signed-in browser must get the app, as on /")
+	}
+}
+
+func TestEnglishLandingFormatsTheCloudOffer(t *testing.T) {
+	b := serve(Options{Registration: "open", MaxSites: 5}, "/en", false, "GET").Body.String()
+	for _, want := range []string{"Free up to 5 sites", "Up to 5 sites per account", "Create an account"} {
+		if !strings.Contains(b, want) {
+			t.Errorf("lacks %q", want)
+		}
+	}
+}
+
+func TestEveryLandingTextHasAnEnglishWording(t *testing.T) {
+	re := regexp.MustCompile(`\{\{(?:t|th) "((?:[^"\\]|\\.)*)"`)
+	used := map[string]bool{}
+	for _, m := range re.FindAllStringSubmatch(landingSrc, -1) {
+		used[strings.ReplaceAll(m[1], `\"`, `"`)] = true
+	}
+	for k := range used {
+		if _, ok := enLanding[k]; !ok {
+			t.Errorf("no English wording for %q", k)
+		}
+	}
+	for k := range enLanding {
+		if !used[k] {
+			t.Errorf("English wording for a text that is gone: %q", k)
+		}
+	}
+}
+
+func TestSitemapListsBothLanguages(t *testing.T) {
+	b := serve(Options{}, "/sitemap.xml", false, "GET").Body.String()
+	for _, want := range []string{"<loc>https://stats.example.org/</loc>", "<loc>https://stats.example.org/en</loc>", "<loc>https://stats.example.org/fr</loc>", `hreflang="en"`, `hreflang="fr"`, "xmlns:xhtml"} {
+		if !strings.Contains(b, want) {
+			t.Errorf("sitemap lacks %q: %s", want, b)
+		}
 	}
 }

@@ -1,3 +1,5 @@
+import { tr } from './i18n';
+
 // Glue between the server's WebAuthn JSON (base64url strings) and the browser's
 // WebAuthn API (ArrayBuffers).
 
@@ -69,9 +71,9 @@ export const passkeysSupported = () => typeof window !== 'undefined' && !!window
 
 export function passkeyErrorMessage(err: unknown): string {
   const e = err as { name?: string; status?: number };
-  if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return 'Opération annulée ou expirée.';
-  if (e?.name === 'InvalidStateError') return 'Cette clé est déjà enregistrée sur ce compte.';
-  if (e?.status === 401) return 'Passkey non reconnue ou refusée.';
-  if (e?.status === 409) return 'Nombre maximum de passkeys atteint.';
-  return 'Opération impossible, réessayez.';
+  if (e?.name === 'NotAllowedError' || e?.name === 'AbortError') return tr('Opération annulée ou expirée.');
+  if (e?.name === 'InvalidStateError') return tr('Cette clé est déjà enregistrée sur ce compte.');
+  if (e?.status === 401) return tr('Passkey non reconnue ou refusée.');
+  if (e?.status === 409) return tr('Nombre maximum de passkeys atteint.');
+  return tr('Opération impossible, réessayez.');
 }

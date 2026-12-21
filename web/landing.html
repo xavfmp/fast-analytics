@@ -1,24 +1,31 @@
 <!doctype html>
-<html lang="fr" data-landing>
+<html lang="{{.Lang}}" data-landing>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>fastanalytics : statistiques de visite sans cookie, auto-hébergées</title>
-<meta name="description" content="Mesurez l'audience de vos sites sans cookie, sans bandeau de consentement et sans stocker d'adresse IP. Un script de moins de 1 Ko, temps réel, carte, API. À héberger vous-même{{if .Cloud}} ou à utiliser en ligne{{end}}.">
-<link rel="canonical" href="{{.BaseURL}}">
+<title>{{t "fastanalytics : statistiques de visite sans cookie, auto-hébergées"}}</title>
+<meta name="description" content="{{t "Mesurez l'audience de vos sites sans cookie, sans bandeau de consentement et sans stocker d'adresse IP. Un script de moins de 1 Ko, temps réel, carte, API."}} {{if .Cloud}}{{t "À héberger vous-même ou à utiliser en ligne."}}{{else}}{{t "À héberger vous-même."}}{{end}}">
+<link rel="canonical" href="{{.PageURL}}">
+<link rel="alternate" hreflang="fr" href="{{.BaseURL}}fr">
+<link rel="alternate" hreflang="en" href="{{.BaseURL}}en">
+<link rel="alternate" hreflang="x-default" href="{{.BaseURL}}">
 <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b0b0e" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="fastanalytics">
-<meta property="og:title" content="fastanalytics : statistiques de visite sans cookie">
-<meta property="og:description" content="Audience de vos sites sans cookie, sans bandeau de consentement, sans adresse IP stockée.">
-<meta property="og:url" content="{{.BaseURL}}">
+<meta property="og:title" content="{{t "fastanalytics : statistiques de visite sans cookie"}}">
+<meta property="og:locale" content="{{.OGLocale}}">
+<meta property="og:description" content="{{t "Audience de vos sites sans cookie, sans bandeau de consentement, sans adresse IP stockée."}}">
+<meta property="og:url" content="{{.PageURL}}">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e6ad2'/%3E%3Cpath d='M6 22l7-8 5 5 8-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"fastanalytics","applicationCategory":"BusinessApplication","operatingSystem":"Linux","url":{{.BaseURL}},"description":"Analytique web sans cookie, auto-hébergée."{{if .Cloud}},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}{{end}}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"fastanalytics","applicationCategory":"BusinessApplication","operatingSystem":"Linux","url":{{.PageURL}},"description":{{t "Analytique web sans cookie, auto-hébergée."}}{{if .Cloud}},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}{{end}}}
 </script>
 <script>function fwd(){if(/^#\/./.test(location.hash))location.replace("/app"+location.search+location.hash)}fwd();addEventListener("hashchange",fwd)</script>
+<script>(function(){var l=function(){try{return localStorage.getItem("fa-lang")}catch(e){}};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang],a[href^='/app']");if(a)try{localStorage.setItem("fa-lang",a.getAttribute("data-lang")||document.documentElement.lang)}catch(x){}});
+})()</script>
 <style>
 :root{--page:#fbfbfc;--surface:#fff;--surface-2:#f5f5f7;--ink:#1b1b1f;--ink-2:#61616b;--ink-3:#8e8e99;--grid:#ececf0;--border:rgba(20,20,40,.09);--border-strong:rgba(20,20,40,.18);--accent:#5e6ad2;--accent-ink:#fff;--accent-soft:rgba(94,106,210,.12);--up:#11803a;--shadow:0 1px 2px rgba(20,20,40,.06),0 18px 50px -12px rgba(20,20,40,.18);color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--page:#0b0b0e;--surface:#131317;--surface-2:#1a1a20;--ink:#ececf1;--ink-2:#9b9ba8;--ink-3:#6c6c79;--grid:#23232b;--border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.16);--accent:#7c87f0;--accent-ink:#0b0b0e;--accent-soft:rgba(124,135,240,.16);--up:#4cc27a;--shadow:0 1px 2px rgba(0,0,0,.5),0 18px 50px -12px rgba(0,0,0,.7);color-scheme:dark}}
@@ -88,30 +95,30 @@ footer a{color:inherit;text-decoration:underline}
 <header>
   <a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M6 22l7-8 5 5 8-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>fastanalytics</span></a>
   <span class="sp"></span>
-  <a class="gh" href="https://github.com/xavfmp/fast-analytics" rel="noopener" aria-label="Code source sur GitHub" title="Code source sur GitHub"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  <a class="btn{{if not .Cloud}} primary{{end}}" href="/app#/login">Se connecter</a>
-  {{if .Cloud}}<a class="btn primary" href="/app#/register">Créer un compte</a>{{end}}
+  <a class="gh" href="https://github.com/xavfmp/fast-analytics" rel="noopener" aria-label="{{t "Code source sur GitHub"}}" title="{{t "Code source sur GitHub"}}"><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+  <a class="btn{{if not .Cloud}} primary{{end}}" href="/app#/login">{{t "Se connecter"}}</a>
+  {{if .Cloud}}<a class="btn primary" href="/app#/register">{{t "Créer un compte"}}</a>{{end}}
 </header>
 
 <main>
 <div class="hero">
-  <h1>Les statistiques de vos sites, sans cookie ni bandeau.</h1>
-  <p class="lead">fastanalytics compte vos visites sans rien stocker sur le navigateur de vos visiteurs et sans jamais écrire leur adresse IP. Un script de moins de 1 Ko, des chiffres en temps réel, une carte du monde.</p>
+  <h1>{{t "Les statistiques de vos sites, sans cookie ni bandeau."}}</h1>
+  <p class="lead">{{t "fastanalytics compte vos visites sans rien stocker sur le navigateur de vos visiteurs et sans jamais écrire leur adresse IP. Un script de moins de 1 Ko, des chiffres en temps réel, une carte du monde."}}</p>
   <div class="cta">
-    <a class="btn primary" href="/app#/login">Se connecter</a>
-    {{if .DemoURL}}<a class="btn" data-demo href="{{.DemoURL}}" target="_blank" rel="noopener">Voir la démo</a>{{end}}
-    <a class="btn" href="#options">{{if .Cloud}}Auto-héberger ou utiliser en ligne{{else}}Auto-héberger{{end}}</a>
+    <a class="btn primary" href="/app#/login">{{t "Se connecter"}}</a>
+    {{if .DemoURL}}<a class="btn" data-demo href="{{.DemoURL}}" target="_blank" rel="noopener">{{t "Voir la démo"}}</a>{{end}}
+    <a class="btn" href="#options">{{if .Cloud}}{{t "Auto-héberger ou utiliser en ligne"}}{{else}}{{t "Auto-héberger"}}{{end}}</a>
   </div>
-  <pre class="tag" aria-label="Exemple de balise de collecte">&lt;script <b>defer</b> data-domain="<b>exemple.com</b>" src="{{.BaseURL}}a.js"&gt;&lt;/script&gt;</pre>
-  <p class="tagcap">Une ligne dans le &lt;head&gt; de vos pages, c'est tout.</p>
+  <pre class="tag" aria-label="{{t "Exemple de balise de collecte"}}">&lt;script <b>defer</b> data-domain="<b>{{t "exemple.com"}}</b>" src="{{.BaseURL}}a.js"&gt;&lt;/script&gt;</pre>
+  <p class="tagcap">{{th "Une ligne dans le &lt;head&gt; de vos pages, c'est tout."}}</p>
 
-  <div class="shot" role="img" aria-label="Aperçu du tableau de bord : visiteurs, pages vues, évolution sur 30 jours, pages les plus vues et pays">
-    <div class="bar"><i></i><i></i><i></i><span>exemple.com · 30 derniers jours</span></div>
+  <div class="shot" role="img" aria-label="{{t "Aperçu du tableau de bord : visiteurs, pages vues, évolution sur 30 jours, pages les plus vues et pays"}}">
+    <div class="bar"><i></i><i></i><i></i><span>{{t "exemple.com"}} · {{t "30 derniers jours"}}</span></div>
     <div class="kpis">
-      <div class="kpi"><small>Visiteurs</small><strong>12 480</strong><em>+8,2 %</em></div>
-      <div class="kpi"><small>Nouveaux visiteurs</small><strong>9 316</strong><em>+11,4 %</em></div>
-      <div class="kpi"><small>Pages vues</small><strong>31 902</strong><em>+5,9 %</em></div>
-      <div class="kpi"><small>Pages par visite</small><strong>2,6</strong><em>+0,1</em></div>
+      <div class="kpi"><small>{{t "Visiteurs"}}</small><strong>{{n "12 480"}}</strong><em>{{n "+8,2 %"}}</em></div>
+      <div class="kpi"><small>{{t "Nouveaux visiteurs"}}</small><strong>{{n "9 316"}}</strong><em>{{n "+11,4 %"}}</em></div>
+      <div class="kpi"><small>{{t "Pages vues"}}</small><strong>{{n "31 902"}}</strong><em>{{n "+5,9 %"}}</em></div>
+      <div class="kpi"><small>{{t "Pages par visite"}}</small><strong>{{n "2,6"}}</strong><em>{{n "+0,1"}}</em></div>
     </div>
     <div class="chart"><svg viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">
       <g stroke="var(--grid)" stroke-width="1"><path d="M0 45H640M0 90H640M0 135H640" vector-effect="non-scaling-stroke"/></g>
@@ -119,72 +126,72 @@ footer a{color:inherit;text-decoration:underline}
       <path d="M0.0 142.0 L22.1 99.3 L44.1 104.9 L66.2 128.5 L88.3 137.0 L110.3 148.3 L132.4 157.1 L154.5 125.8 L176.6 76.9 L198.6 72.7 L220.7 104.9 L242.8 121.0 L264.8 121.7 L286.9 125.6 L309.0 106.2 L331.0 59.2 L353.1 42.5 L375.2 76.1 L397.2 104.3 L419.3 100.5 L441.4 93.6 L463.4 81.4 L485.5 43.4 L507.6 17.2 L529.7 44.2 L551.7 83.6 L573.8 83.5 L595.9 64.3 L617.9 51.7 L640.0 26.0" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
     </svg></div>
     <div class="split">
-      <div class="rows"><h3>Pages les plus vues</h3>
-        <div class="row" style="--w:100%"><span>/</span><span>9 840</span></div>
-        <div class="row" style="--w:62%"><span>/blog/cookieless</span><span>6 120</span></div>
-        <div class="row" style="--w:41%"><span>/tarifs</span><span>4 060</span></div>
-        <div class="row" style="--w:24%"><span>/contact</span><span>2 390</span></div>
+      <div class="rows"><h3>{{t "Pages les plus vues"}}</h3>
+        <div class="row" style="--w:100%"><span>/</span><span>{{n "9 840"}}</span></div>
+        <div class="row" style="--w:62%"><span>/blog/cookieless</span><span>{{n "6 120"}}</span></div>
+        <div class="row" style="--w:41%"><span>{{t "/tarifs"}}</span><span>{{n "4 060"}}</span></div>
+        <div class="row" style="--w:24%"><span>/contact</span><span>{{n "2 390"}}</span></div>
       </div>
-      <div class="rows"><h3>Pays</h3>
-        <div class="row" style="--w:100%"><span>France</span><span>7 210</span></div>
-        <div class="row" style="--w:34%"><span>Belgique</span><span>2 470</span></div>
-        <div class="row" style="--w:27%"><span>Canada</span><span>1 950</span></div>
-        <div class="row" style="--w:18%"><span>Suisse</span><span>1 310</span></div>
+      <div class="rows"><h3>{{t "Pays"}}</h3>
+        <div class="row" style="--w:100%"><span>{{t "France"}}</span><span>{{n "7 210"}}</span></div>
+        <div class="row" style="--w:34%"><span>{{t "Belgique"}}</span><span>{{n "2 470"}}</span></div>
+        <div class="row" style="--w:27%"><span>Canada</span><span>{{n "1 950"}}</span></div>
+        <div class="row" style="--w:18%"><span>{{t "Suisse"}}</span><span>{{n "1 310"}}</span></div>
       </div>
     </div>
-    <p class="note">Données d'exemple</p>
+    <p class="note">{{t "Données d'exemple"}}</p>
   </div>
 </div>
 
 <section>
-  <h2>Respecter vos visiteurs, par construction</h2>
-  <p class="intro">Il n'y a pas de réglage à activer : l'outil ne sait tout simplement pas suivre une personne d'un jour à l'autre.</p>
+  <h2>{{t "Respecter vos visiteurs, par construction"}}</h2>
+  <p class="intro">{{t "Il n'y a pas de réglage à activer : l'outil ne sait tout simplement pas suivre une personne d'un jour à l'autre."}}</p>
   <dl>
-    <div><dt>Aucun cookie, aucun stockage navigateur</dt><dd>Rien n'est déposé chez le visiteur : pas de bandeau de consentement à afficher.</dd></div>
-    <div><dt>Adresse IP jamais écrite sur disque</dt><dd>Elle sert un instant à reconnaître le pays et la ville, puis elle est oubliée.</dd></div>
-    <div><dt>Un visiteur change chaque jour</dt><dd>Il est reconnu par un condensé qui est renouvelé tous les jours : on compte des visites, pas des personnes.</dd></div>
-    <div><dt>Do Not Track et Global Privacy Control</dt><dd>Ces signaux du navigateur sont respectés par le script de collecte.</dd></div>
+    <div><dt>{{t "Aucun cookie, aucun stockage navigateur"}}</dt><dd>{{t "Rien n'est déposé chez le visiteur : pas de bandeau de consentement à afficher."}}</dd></div>
+    <div><dt>{{t "Adresse IP jamais écrite sur disque"}}</dt><dd>{{t "Elle sert un instant à reconnaître le pays et la ville, puis elle est oubliée."}}</dd></div>
+    <div><dt>{{t "Un visiteur change chaque jour"}}</dt><dd>{{t "Il est reconnu par un condensé qui est renouvelé tous les jours : on compte des visites, pas des personnes."}}</dd></div>
+    <div><dt>{{t "Do Not Track et Global Privacy Control"}}</dt><dd>{{t "Ces signaux du navigateur sont respectés par le script de collecte."}}</dd></div>
   </dl>
-  <p class="rgpd" data-rgpd><strong>Pensé pour le RGPD.</strong> Sans cookie, sans adresse IP conservée et sans identifiant qui suive un visiteur d'un jour à l'autre, il n'y a presque rien à protéger ni à déclarer. Chaque organisation reste responsable de sa conformité : vérifiez les règles qui s'appliquent à votre situation.</p>
+  <p class="rgpd" data-rgpd><strong>{{t "Pensé pour le RGPD."}}</strong> {{t "Sans cookie, sans adresse IP conservée et sans identifiant qui suive un visiteur d'un jour à l'autre, il n'y a presque rien à protéger ni à déclarer. Chaque organisation reste responsable de sa conformité : vérifiez les règles qui s'appliquent à votre situation."}}</p>
 </section>
 
 <section>
-  <h2>Ce que vous voyez</h2>
-  <p class="intro">Un tableau de bord rapide, pensé pour répondre en quelques secondes à « qu'est-ce qui se passe sur mon site ? ».</p>
+  <h2>{{t "Ce que vous voyez"}}</h2>
+  <p class="intro">{{t "Un tableau de bord rapide, pensé pour répondre en quelques secondes à « qu'est-ce qui se passe sur mon site ? »."}}</p>
   <dl>
-    <div><dt>Temps réel</dt><dd>Les visiteurs en ligne maintenant, les pages ouvertes et leur provenance, sur une carte animée.</dd></div>
-    <div><dt>Localisation</dt><dd>Pays, régions et villes, avec une carte de chaleur. La base de géolocalisation est locale, sans service tiers.</dd></div>
-    <div><dt>Sources et pages</dt><dd>D'où viennent vos visiteurs (sites, campagnes UTM), quelles pages ils lisent, avec quel navigateur et quel appareil. Les robots sont écartés.</dd></div>
-    <div><dt>API et partage</dt><dd>Jetons d'API documentés, et lien public en lecture seule pour montrer les chiffres d'un site sans donner de compte.</dd></div>
-    <div><dt>Plusieurs sites, plusieurs comptes</dt><dd>Chaque compte gère ses propres sites. Connexion par mot de passe, double authentification ou passkey.</dd></div>
-    <div><dt>Thème clair et sombre</dt><dd>Interface rapide, qui s'adapte au mobile.</dd></div>
+    <div><dt>{{t "Temps réel"}}</dt><dd>{{t "Les visiteurs en ligne maintenant, les pages ouvertes et leur provenance, sur une carte animée."}}</dd></div>
+    <div><dt>{{t "Localisation"}}</dt><dd>{{t "Pays, régions et villes, avec une carte de chaleur. La base de géolocalisation est locale, sans service tiers."}}</dd></div>
+    <div><dt>{{t "Sources et pages"}}</dt><dd>{{t "D'où viennent vos visiteurs (sites, campagnes UTM), quelles pages ils lisent, avec quel navigateur et quel appareil. Les robots sont écartés."}}</dd></div>
+    <div><dt>{{t "API et partage"}}</dt><dd>{{t "Jetons d'API documentés, et lien public en lecture seule pour montrer les chiffres d'un site sans donner de compte."}}</dd></div>
+    <div><dt>{{t "Plusieurs sites, plusieurs comptes"}}</dt><dd>{{t "Chaque compte gère ses propres sites. Connexion par mot de passe, double authentification ou passkey."}}</dd></div>
+    <div><dt>{{t "Thème clair et sombre"}}</dt><dd>{{t "Interface rapide, qui s'adapte au mobile."}}</dd></div>
   </dl>
 </section>
 
 <section id="options">
-  <h2>{{if .Cloud}}Deux façons de l'utiliser{{else}}Installez-le chez vous{{end}}</h2>
-  <p class="intro">{{if .Cloud}}Gardez la main sur vos données en l'hébergeant vous-même, ou utilisez le service en ligne pour ne rien installer.{{else}}Un seul binaire Go avec l'interface embarquée, ClickHouse pour les visites et SQLite pour les comptes.{{end}}</p>
+  <h2>{{if .Cloud}}{{t "Deux façons de l'utiliser"}}{{else}}{{t "Installez-le chez vous"}}{{end}}</h2>
+  <p class="intro">{{if .Cloud}}{{t "Gardez la main sur vos données en l'hébergeant vous-même, ou utilisez le service en ligne pour ne rien installer."}}{{else}}{{t "Un seul binaire Go avec l'interface embarquée, ClickHouse pour les visites et SQLite pour les comptes."}}{{end}}</p>
   <div class="ways">
     <div class="way" data-selfhost>
-      <h3>Auto-hébergé</h3>
-      <p>Un seul binaire Go avec l'interface embarquée, ClickHouse pour les visites et SQLite pour les comptes. Vos données restent chez vous.</p>
+      <h3>{{t "Auto-hébergé"}}</h3>
+      <p>{{t "Un seul binaire Go avec l'interface embarquée, ClickHouse pour les visites et SQLite pour les comptes. Vos données restent chez vous."}}</p>
       <pre>docker compose up -d --build</pre>
-      <ul><li>Aucune limite de sites ni de visites</li><li>Mises à jour et sauvegardes sous votre contrôle</li></ul>
+      <ul><li>{{t "Aucune limite de sites ni de visites"}}</li><li>{{t "Mises à jour et sauvegardes sous votre contrôle"}}</li></ul>
     </div>
     {{if .Cloud}}<div class="way" data-cloud>
-      <span class="pill">Gratuit{{if .MaxSites}} jusqu'à {{.MaxSites}} sites{{end}}</span>
-      <h3>En ligne</h3>
-      <p>Créez un compte sur cette instance : rien à installer ni à maintenir, vous collez simplement le script sur vos pages.</p>
-      <ul><li>Mêmes fonctionnalités que la version auto-hébergée</li><li>{{if .MaxSites}}Jusqu'à {{.MaxSites}} sites par compte{{else}}Sites illimités{{end}}</li></ul>
-      <a class="btn primary" href="/app#/register">Créer un compte</a>
+      <span class="pill">{{t "Gratuit"}}{{if .MaxSites}} {{t "jusqu'à {n} sites" .MaxSites}}{{end}}</span>
+      <h3>{{t "En ligne"}}</h3>
+      <p>{{t "Créez un compte sur cette instance : rien à installer ni à maintenir, vous collez simplement le script sur vos pages."}}</p>
+      <ul><li>{{t "Mêmes fonctionnalités que la version auto-hébergée"}}</li><li>{{if .MaxSites}}{{t "Jusqu'à {n} sites par compte" .MaxSites}}{{else}}{{t "Sites illimités"}}{{end}}</li></ul>
+      <a class="btn primary" href="/app#/register">{{t "Créer un compte"}}</a>
     </div>{{end}}
   </div>
 </section>
 </main>
 
 <footer>
-  <span>Aucun cookie, aucune IP stockée.</span>
-  <span><a href="/app#/login">Se connecter</a> · <a href="https://github.com/xavfmp/fast-analytics" rel="noopener">Code source</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
+  <span>{{t "Aucun cookie, aucune IP stockée."}}</span>
+  <span><a href="{{.OtherURL}}" hreflang="{{.OtherLang}}" lang="{{.OtherLang}}" data-lang="{{.OtherLang}}">{{.OtherName}}</a> · <a href="/app#/login">{{t "Se connecter"}}</a> · <a href="https://github.com/xavfmp/fast-analytics" rel="noopener">{{t "Code source"}}</a> · <a href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a></span>
 </footer>
 </div>
 </body>

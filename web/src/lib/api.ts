@@ -1,8 +1,14 @@
+import { get as currentLocale } from 'svelte/store';
+import { locale, serverMessage } from './i18n';
+
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** The server's English message, for logic; `message` is the one to show. */
+  raw: string;
+  constructor(status: number, message: string, raw = message) {
     super(message);
     this.status = status;
+    this.raw = raw;
   }
 }
 
@@ -18,7 +24,7 @@ export function setUnauthorizedHandler(fn: () => void) {
 const quiet = (path: string) => path.startsWith('/api/auth/') || path.startsWith('/api/public/');
 
 export async function api<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = { 'X-Requested-With': 'fa' };
+  const headers: Record<string, string> = { 'X-Requested-With': 'fa', 'Accept-Language': currentLocale(locale) };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const res = await fetch(path, {
     method,
@@ -35,7 +41,7 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     } catch {
       /* no JSON body */
     }
-    throw new ApiError(res.status, msg);
+    throw new ApiError(res.status, serverMessage(msg), msg);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

@@ -1,3 +1,4 @@
+import { tk } from './i18n';
 export const FILTER_KEYS = [
   'path', 'referrer', 'country', 'region', 'city', 'asn', 'browser', 'os', 'device_type',
   'utm_source', 'utm_medium', 'utm_campaign',
@@ -8,9 +9,9 @@ export type Filters = Record<string, string>;
 const MAX_FILTERS = 10; // same cap as the API
 
 export const DIM_LABELS: Record<string, string> = {
-  path: 'Page', referrer: 'Source', country: 'Pays', region: 'Région', city: 'Ville', asn: 'FAI',
-  browser: 'Navigateur', os: 'Système', device_type: 'Appareil',
-  utm_source: 'UTM source', utm_medium: 'UTM medium', utm_campaign: 'UTM campagne',
+  path: tk('Page'), referrer: tk('Source'), country: tk('Pays'), region: tk('Région'), city: tk('Ville'), asn: tk('FAI'),
+  browser: tk('Navigateur'), os: tk('Système'), device_type: tk('Appareil'),
+  utm_source: tk('UTM source'), utm_medium: tk('UTM medium'), utm_campaign: tk('UTM campagne'),
 };
 
 /** Parses "country:FR,path:/a%2Cb" (values percent-encoded). Unknown keys and empty values are dropped. */

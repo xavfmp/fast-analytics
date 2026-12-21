@@ -5,6 +5,7 @@
   import { scale, slide } from 'svelte/transition';
   import { prefersReducedMotion } from '../lib/motion';
   import { DIM_LABELS, withoutFilter, type Filters } from '../lib/filters';
+  import { t } from '../lib/i18n';
   import { valueLabel } from '../lib/labels';
 
   let { filters, onchange }: { filters: Filters; onchange: (f: Filters) => void } = $props();
@@ -13,16 +14,16 @@
 </script>
 
 {#if entries.length}
-  <div class="bar" role="group" aria-label="Filtres actifs" transition:slide={{ duration: dur() }}>
+  <div class="bar" role="group" aria-label={$t('Filtres actifs')} transition:slide={{ duration: dur() }}>
     <Funnel size={14} class="ico" />
     {#each entries as [k, v] (k)}
       <span class="chip" animate:flip={{ duration: dur() }} in:scale={{ start: 0.92, duration: dur() }}>
-        <span class="muted">{DIM_LABELS[k] ?? k}</span>
+        <span class="muted">{$t(DIM_LABELS[k] ?? k)}</span>
         <b>{valueLabel(k, v)}</b>
-        <button aria-label={`Retirer le filtre ${DIM_LABELS[k] ?? k}`} onclick={() => onchange(withoutFilter(filters, k))}><X size={12} /></button>
+        <button aria-label={$t('Retirer le filtre {name}', { name: $t(DIM_LABELS[k] ?? k) })} onclick={() => onchange(withoutFilter(filters, k))}><X size={12} /></button>
       </span>
     {/each}
-    {#if entries.length > 1}<button class="clear" onclick={() => onchange({})}>Tout effacer</button>{/if}
+    {#if entries.length > 1}<button class="clear" onclick={() => onchange({})}>{$t('Tout effacer')}</button>{/if}
   </div>
 {/if}
 

@@ -32,6 +32,7 @@ func safeMethod(m string) bool {
 func Middleware(s *Service) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			r = r.WithContext(WithLang(r.Context(), LangFromHeader(r.Header.Get("Accept-Language"))))
 			if h := r.Header.Get("Authorization"); h != "" {
 				tok, ok := strings.CutPrefix(h, "Bearer ")
 				if !ok {

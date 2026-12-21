@@ -1,6 +1,7 @@
 <script lang="ts">
   import X from '@lucide/svelte/icons/x';
   import type { Snippet } from 'svelte';
+  import { t } from '../lib/i18n';
 
   let { open = $bindable(false), title, children }: { open: boolean; title: string; children: Snippet } = $props();
   let dlg = $state<HTMLDialogElement>();
@@ -14,7 +15,7 @@
 
 <dialog bind:this={dlg} class="modal card" aria-label={title} onclose={() => (open = false)} onclick={(e) => { if (e.target === dlg) open = false; }}>
   {#if open}
-    <button class="close btn ghost" aria-label="Fermer" onclick={() => (open = false)}><X size={16} /></button>
+    <button class="close btn ghost" aria-label={$t('Fermer')} onclick={() => (open = false)}><X size={16} /></button>
     <h2>{title}</h2>
     {@render children()}
   {/if}

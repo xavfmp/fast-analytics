@@ -132,7 +132,7 @@ func (s *Service) ChangePassword(ctx context.Context, acc meta.Account, current,
 	if err := s.Meta.DeleteOtherSessions(ctx, acc.ID, keepToken); err != nil {
 		return err
 	}
-	s.notifyChanged(acc.Email)
+	s.notifyChanged(ctx, acc.Email)
 	return nil
 }
 
@@ -195,11 +195,9 @@ func (s *Service) deliver(to, subject, body string) {
 	go send()
 }
 
-func (s *Service) notifyChanged(email string) {
-	s.deliver(email, "Votre mot de passe a été modifié",
-		"Le mot de passe de votre compte fastanalytics vient d'être modifié.\n\n"+
-			"Si ce n'est pas vous, utilisez « Mot de passe oublié ? » sur la page de connexion sans attendre, "+
-			"ou contactez l'administrateur de l'instance.\n")
+func (s *Service) notifyChanged(ctx context.Context, email string) {
+	subject, body := passwordChangedMail(langOf(ctx))
+	s.deliver(email, subject, body)
 }
 
 // RequestReset e-mails a reset link when the address belongs to an active
@@ -226,10 +224,8 @@ func (s *Service) RequestReset(ctx context.Context, email, ip string) {
 		return
 	}
 	link := strings.TrimRight(s.BaseURL, "/") + "/#/reset?token=" + tok
-	s.deliver(acc.Email, "Réinitialisation de votre mot de passe",
-		"Une réinitialisation du mot de passe de votre compte fastanalytics a été demandée.\n\n"+
-			"Ouvrez ce lien pour choisir un nouveau mot de passe (valable 1 heure, utilisable une seule fois) :\n"+link+"\n\n"+
-			"Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé.\n")
+	subject, body := resetMail(langOf(ctx), link)
+	s.deliver(acc.Email, subject, body)
 }
 
 // ResetWithToken sets a new password using a token from RequestReset. The
@@ -254,7 +250,7 @@ func (s *Service) ResetWithToken(ctx context.Context, token, pw string) error {
 		return err
 	}
 	if acc, err := s.Meta.AccountByID(ctx, id); err == nil {
-		s.notifyChanged(acc.Email)
+		s.notifyChanged(ctx, acc.Email)
 	}
 	return nil
 }
@@ -347,20 +343,16 @@ func (s *Service) RequestRegistration(ctx context.Context, email, pw, ip string)
 		return err
 	}
 	if _, _, err := s.Meta.AccountByEmail(ctx, e); err == nil {
-		s.deliver(e, "Vous avez déjà un compte fastanalytics",
-			"Quelqu'un a demandé la création d'un compte fastanalytics avec cette adresse, qui en possède déjà un.\n\n"+
-				"Pour vous connecter, ouvrez "+strings.TrimRight(s.BaseURL, "/")+"/ ; en cas d'oubli, utilisez « Mot de passe oublié ? ».\n"+
-				"Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.\n")
+		subject, body := alreadyRegisteredMail(langOf(ctx), strings.TrimRight(s.BaseURL, "/"))
+		s.deliver(e, subject, body)
 		return nil
 	}
 	tok, err := s.Meta.CreatePending(ctx, e, h, verifyTTL)
 	if err != nil {
 		return err
 	}
-	s.deliver(e, "Confirmez votre adresse e-mail",
-		"Bienvenue sur fastanalytics !\n\nOuvrez ce lien pour confirmer votre adresse et activer votre compte (valable 24 heures, utilisable une seule fois) :\n"+
-			strings.TrimRight(s.BaseURL, "/")+"/#/verify?token="+tok+"\n\n"+
-			"Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : aucun compte ne sera créé.\n")
+	subject, body := confirmMail(langOf(ctx), strings.TrimRight(s.BaseURL, "/")+"/#/verify?token="+tok)
+	s.deliver(e, subject, body)
 	return nil
 }
 

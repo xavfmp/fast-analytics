@@ -1,16 +1,17 @@
 import type { Source } from './api';
+import { tk } from './i18n';
 import { serializeFilters, type Filters } from './filters';
 
 export type Tab = 'overview' | 'live' | 'pages' | 'sources' | 'locations' | 'devices' | 'bots' | 'settings';
 export const TABS: { key: Tab; label: string }[] = [
-  { key: 'overview', label: "Vue d'ensemble" },
-  { key: 'live', label: 'Live' },
-  { key: 'pages', label: 'Pages' },
-  { key: 'sources', label: 'Sources' },
-  { key: 'locations', label: 'Localisation' },
-  { key: 'devices', label: 'Appareils' },
-  { key: 'bots', label: 'Robots' },
-  { key: 'settings', label: 'Réglages' },
+  { key: 'overview', label: tk("Vue d'ensemble") },
+  { key: 'live', label: tk('Live') },
+  { key: 'pages', label: tk('Pages') },
+  { key: 'sources', label: tk('Sources') },
+  { key: 'locations', label: tk('Localisation') },
+  { key: 'devices', label: tk('Appareils') },
+  { key: 'bots', label: tk('Robots') },
+  { key: 'settings', label: tk('Réglages') },
 ];
 
 export function basePath(src: Source): string {

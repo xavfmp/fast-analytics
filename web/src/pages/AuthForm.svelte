@@ -4,6 +4,7 @@
   import EyeOff from '@lucide/svelte/icons/eye-off';
   import Logo from '../components/Logo.svelte';
   import { ApiError, get, post } from '../lib/api';
+  import { t, tr } from '../lib/i18n';
   import { authStatus, me, navigate, route } from '../lib/store';
   import type { Account } from '../lib/types';
   import { registerApiError } from '../lib/register';
@@ -12,13 +13,13 @@
 
   let { mode }: { mode: 'login' | 'setup' | 'register' } = $props();
 
-  const copy = {
-    login: { title: 'Connexion', lead: 'Retrouvez les statistiques de vos sites.', cta: 'Se connecter', url: '/api/auth/login' },
-    setup: { title: 'Créer le premier compte', lead: "Ce compte administrera l'instance. Il ne peut être créé qu'une seule fois.", cta: 'Créer le compte administrateur', url: '/api/auth/setup' },
-    register: { title: 'Créer un compte', lead: 'Vous avez été invité à rejoindre cette instance.', cta: "S'inscrire", url: '/api/auth/register' },
-  };
+  const copy = $derived({
+    login: { title: $t('Connexion'), lead: $t('Retrouvez les statistiques de vos sites.'), cta: $t('Se connecter'), url: '/api/auth/login' },
+    setup: { title: $t('Créer le premier compte'), lead: $t("Ce compte administrera l'instance. Il ne peut être créé qu'une seule fois."), cta: $t('Créer le compte administrateur'), url: '/api/auth/setup' },
+    register: { title: $t('Créer un compte'), lead: $t('Vous avez été invité à rejoindre cette instance.'), cta: $t("S'inscrire"), url: '/api/auth/register' },
+  });
   const c = $derived(mode === 'register' && $authStatus?.registration === 'open'
-    ? { ...copy.register, lead: 'Créez votre compte pour suivre vos sites.' }
+    ? { ...copy.register, lead: $t('Créez votre compte pour suivre vos sites.') }
     : copy[mode]);
 
   let email = $state('');
@@ -44,7 +45,7 @@
       try { authStatus.set(await get('/api/auth/status')); } catch { /* not critical */ }
       navigate('/');
     } catch (err) {
-      error = err instanceof ApiError ? (mode === 'register' ? registerApiError(err.status, err.message) : err.message) : 'Erreur réseau';
+      error = err instanceof ApiError ? (mode === 'register' ? registerApiError(err.status, err.raw) : err.message) : tr('Erreur réseau');
     } finally {
       busy = false;
     }
@@ -79,8 +80,8 @@
       try { authStatus.set(await get('/api/auth/status')); } catch { /* not critical */ }
       navigate('/');
     } catch (err) {
-      error = err instanceof ApiError ? twoFactorApiError(err.status, err.message) : 'Erreur réseau';
-      if (err instanceof ApiError && err.status === 401 && err.message.includes('expired')) { ticket = ''; code = ''; }
+      error = err instanceof ApiError ? twoFactorApiError(err.status, err.raw) : tr('Erreur réseau');
+      if (err instanceof ApiError && err.status === 401 && err.raw.includes('expired')) { ticket = ''; code = ''; }
     } finally {
       busy = false;
     }
@@ -91,22 +92,22 @@
   {#if sent}
   <div class="card box">
     <div class="brand"><Logo size={36} /></div>
-    <h1>Vérifiez votre boîte mail</h1>
-    <p class="muted lead">Nous avons envoyé un lien de confirmation à <strong>{email}</strong>. Ouvrez-le dans les 24 heures pour activer votre compte.</p>
-    <p class="back"><a href="#/register" onclick={() => { sent = false; }}>Utiliser une autre adresse</a></p>
+    <h1>{$t('Vérifiez votre boîte mail')}</h1>
+    <p class="muted lead">{$t('Nous avons envoyé un lien de confirmation à')} <strong>{email}</strong>. {$t('Ouvrez-le dans les 24 heures pour activer votre compte.')}</p>
+    <p class="back"><a href="#/register" onclick={() => { sent = false; }}>{$t('Utiliser une autre adresse')}</a></p>
   </div>
   {:else if ticket}
   <form class="card box" onsubmit={submitCode}>
     <div class="brand"><Logo size={36} /></div>
-    <h1>Double authentification</h1>
-    <p class="muted lead">Saisissez le code à 6 chiffres de votre application d'authentification, ou un code de secours.</p>
+    <h1>{$t('Double authentification')}</h1>
+    <p class="muted lead">{$t("Saisissez le code à 6 chiffres de votre application d'authentification, ou un code de secours.")}</p>
     <div class="field">
-      <label for="code">Code</label>
+      <label for="code">{$t('Code')}</label>
       <input id="code" inputmode="text" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" required bind:value={code} />
     </div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <button class="btn primary go" disabled={busy}>{#if busy}<span class="spin"></span>{/if}Valider</button>
-    <p class="back"><a href="#/login" onclick={() => { ticket = ''; code = ''; error = ''; }}>Retour</a></p>
+    <button class="btn primary go" disabled={busy}>{#if busy}<span class="spin"></span>{/if}{$t('Valider')}</button>
+    <p class="back"><a href="#/login" onclick={() => { ticket = ''; code = ''; error = ''; }}>{$t('Retour')}</a></p>
   </form>
   {:else}
   <form class="card box" onsubmit={submit}>
@@ -114,24 +115,24 @@
     <h1>{c.title}</h1>
     <p class="muted lead">{c.lead}</p>
     <div class="field">
-      <label for="email">E-mail</label>
+      <label for="email">{$t('E-mail')}</label>
       <input id="email" type="email" autocomplete="username" required bind:value={email} />
     </div>
     <div class="field">
-      <label for="pw">Mot de passe{mode === 'login' ? '' : ' (10 caractères minimum)'}</label>
+      <label for="pw">{$t('Mot de passe')}{mode === 'login' ? '' : ' ' + $t('(10 caractères minimum)')}</label>
       <div class="pw">
         <input id="pw" type={show ? 'text' : 'password'} autocomplete={mode === 'login' ? 'current-password' : 'new-password'} required minlength={mode === 'login' ? 1 : 10} bind:value={password} />
-        <button type="button" class="eye" aria-label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={show} onclick={() => (show = !show)}>
+        <button type="button" class="eye" aria-label={show ? $t('Masquer le mot de passe') : $t('Afficher le mot de passe')} aria-pressed={show} onclick={() => (show = !show)}>
           {#if show}<EyeOff size={16} />{:else}<Eye size={16} />{/if}
         </button>
       </div>
     </div>
-    {#if mode === 'login' && $authStatus?.mail}<p class="forgot"><a href="#/forgot">Mot de passe oublié ?</a></p>{/if}
+    {#if mode === 'login' && $authStatus?.mail}<p class="forgot"><a href="#/forgot">{$t('Mot de passe oublié ?')}</a></p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <button class="btn primary go" disabled={busy}>{#if busy}<span class="spin"></span>{/if}{c.cta}</button>
     {#if mode === 'login' && $authStatus?.passkeys && passkeysSupported()}
-      <div class="or" aria-hidden="true"><span>ou</span></div>
-      <button class="btn go key" type="button" disabled={busy} onclick={usePasskey}><KeyRound size={16} />Se connecter avec une passkey</button>
+      <div class="or" aria-hidden="true"><span>{$t('ou')}</span></div>
+      <button class="btn go key" type="button" disabled={busy} onclick={usePasskey}><KeyRound size={16} />{$t('Se connecter avec une passkey')}</button>
     {/if}
   </form>
   {/if}

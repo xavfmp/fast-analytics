@@ -44,7 +44,7 @@ describe('api', () => {
 
   it('throws ApiError with the server message and redirects on 401', async () => {
     reply(401, { error: 'authentication required' });
-    await expect(api('GET', '/api/sites')).rejects.toMatchObject({ status: 401, message: 'authentication required' });
+    await expect(api('GET', '/api/sites')).rejects.toMatchObject({ status: 401, raw: 'authentication required', message: 'Authentification requise.' });
     expect(unauthorized).toHaveBeenCalledTimes(1);
   });
 

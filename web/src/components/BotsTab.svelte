@@ -5,6 +5,7 @@
   import { ApiError, get, statsUrl, type Source } from '../lib/api';
   import { categoryLabel, relativeTime, totalsByCategory, type BotRow } from '../lib/bots';
   import { formatNumber } from '../lib/format';
+  import { intlTag, t, tr } from '../lib/i18n';
   import { computeRange } from '../lib/period';
   import type { PeriodKey } from '../lib/types';
 
@@ -25,7 +26,7 @@
       const res = await get<BotRow[]>(statsUrl(src, 'bots', { from: r.from.toISOString(), to: r.to.toISOString() }));
       if (mine === seq) rows = res;
     } catch (e) {
-      if (mine === seq) error = e instanceof ApiError ? e.message : 'Chargement impossible';
+      if (mine === seq) error = e instanceof ApiError ? e.message : tr('Chargement impossible');
     } finally {
       if (mine === seq) loading = false;
     }
@@ -40,13 +41,13 @@
   const total = $derived(rows.reduce((n, r) => n + r.hits, 0));
   const shown = $derived(cat ? rows.filter((r) => r.category === cat) : rows);
   const max = $derived(Math.max(1, ...shown.map((r) => r.hits)));
-  $effect(() => { if (cat && !totals.some((t) => t.key === cat)) cat = null; });
+  $effect(() => { if (cat && !totals.some((c) => c.key === cat)) cat = null; });
 </script>
 
 <section class="card box" class:dim={loading && rows.length > 0}>
   <header class="top">
-    <h2>Robots</h2>
-    <span class="muted sub">{formatNumber(total)} passages · exclus des statistiques de visiteurs</span>
+    <h2>{$t('Robots')}</h2>
+    <span class="muted sub">{$t('{n} passage|{n} passages', { n: total })} · {$t('exclus des statistiques de visiteurs')}</span>
   </header>
 
   {#if error}
@@ -60,14 +61,14 @@
   {:else if !rows.length}
     <div class="empty">
       <Inbox size={22} />
-      <span class="muted">Aucun robot détecté sur cette période.</span>
-      <span class="muted note">Seuls les robots qui exécutent le script de suivi (ou chargent le pixel) sont visibles.</span>
+      <span class="muted">{$t('Aucun robot détecté sur cette période.')}</span>
+      <span class="muted note">{$t('Seuls les robots qui exécutent le script de suivi (ou chargent le pixel) sont visibles.')}</span>
     </div>
   {:else}
-    <div class="chips" role="group" aria-label="Catégories">
-      <button type="button" class:on={cat === null} aria-pressed={cat === null} onclick={() => (cat = null)}>Tous <b>{formatNumber(total)}</b></button>
-      {#each totals as t (t.key)}
-        <button type="button" class:on={cat === t.key} aria-pressed={cat === t.key} onclick={() => (cat = cat === t.key ? null : t.key)}>{t.label} <b>{formatNumber(t.hits)}</b></button>
+    <div class="chips" role="group" aria-label={$t('Catégories')}>
+      <button type="button" class:on={cat === null} aria-pressed={cat === null} onclick={() => (cat = null)}>{$t('Tous')} <b>{formatNumber(total)}</b></button>
+      {#each totals as tot (tot.key)}
+        <button type="button" class:on={cat === tot.key} aria-pressed={cat === tot.key} onclick={() => (cat = cat === tot.key ? null : tot.key)}>{tot.label} <b>{formatNumber(tot.hits)}</b></button>
       {/each}
     </div>
     <ul>
@@ -79,7 +80,7 @@
             {#if !cat}<span class="badge {r.category}">{categoryLabel(r.category)}</span>{/if}
           </span>
           <span class="net muted" title={r.as_org}>{r.as_org}</span>
-          <span class="seen muted" title="Premier passage : {new Date(r.first_seen).toLocaleString('fr-FR')}">{relativeTime(r.last_seen)}</span>
+          <span class="seen muted" title={$t('Premier passage : {date}', { date: new Date(r.first_seen).toLocaleString(intlTag()) })}>{relativeTime(r.last_seen)}</span>
           <span class="num">{formatNumber(r.hits)}</span>
         </li>
       {/each}

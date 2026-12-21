@@ -1,6 +1,8 @@
+import { get } from 'svelte/store';
+import { locale, tk, tr } from './i18n';
 import type { Row } from './types';
 
-const DEVICES: Record<string, string> = { desktop: 'Ordinateur', mobile: 'Mobile', tablet: 'Tablette', tv: 'Télévision', other: 'Autre' };
+const DEVICES: Record<string, string> = { desktop: tk('Ordinateur'), mobile: tk('Mobile'), tablet: tk('Tablette'), tv: tk('Télévision'), other: tk('Autre') };
 
 // DB-IP only ships English names; these are the ones whose French form differs.
 const REGIONS_FR: Record<string, string> = {
@@ -40,11 +42,12 @@ const REGIONS_FR: Record<string, string> = {
   'North Carolina': 'Caroline du Nord', 'South Carolina': 'Caroline du Sud', 'New Jersey': 'New Jersey',
 };
 
-let regionNames: Intl.DisplayNames | null = null;
+const regionNames: Partial<Record<string, Intl.DisplayNames>> = {};
 function countryName(code: string): string {
   try {
-    regionNames ??= new Intl.DisplayNames(['fr'], { type: 'region' });
-    return regionNames.of(code) ?? code;
+    const l = get(locale);
+    regionNames[l] ??= new Intl.DisplayNames([l], { type: 'region' });
+    return regionNames[l]!.of(code) ?? code;
   } catch {
     return code;
   }
@@ -57,12 +60,12 @@ export function isFilterable(row: Row): boolean {
 
 /** Human label of a breakdown value. */
 export function valueLabel(dim: string, value: string, label?: string): string {
-  if (value === '' || (dim === 'asn' && value === '0')) return dim === 'referrer' ? 'Direct / inconnu' : 'Inconnu';
+  if (value === '' || (dim === 'asn' && value === '0')) return dim === 'referrer' ? tr('Direct / inconnu') : tr('Inconnu');
   switch (dim) {
     case 'country': return countryName(value);
-    case 'region': return REGIONS_FR[value] ?? value;
+    case 'region': return get(locale) === 'fr' ? (REGIONS_FR[value] ?? value) : value;
     case 'asn': return label ? `${label} (AS${value})` : `AS${value}`;
-    case 'device_type': return DEVICES[value] ?? value;
+    case 'device_type': return DEVICES[value] ? tr(DEVICES[value]) : value;
     default: return value;
   }
 }

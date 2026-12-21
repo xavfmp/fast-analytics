@@ -1,15 +1,19 @@
+import { get } from 'svelte/store';
+import { intlTag, locale, tr } from './i18n';
+
 const NBSP = '\u00a0';
+const fr = () => get(locale) === 'fr';
 
 function group(n: number): string {
-  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+  return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, fr() ? NBSP : ',');
 }
 
 function compact(v: number, unit: string): string {
   const r = Math.round(v * 10) / 10;
-  return String(r).replace('.', ',') + NBSP + unit;
+  return fr() ? String(r).replace('.', ',') + NBSP + unit : String(r) + unit;
 }
 
-/** 999 → "999", 1234 → "1 234", 12345 → "12,3 k", 1234567 → "1,2 M" (French style). */
+/** French: 1234 → "1 234", 12345 → "12,3 k", 1234567 → "1,2 M". English: "1,234", "12.3k", "1.2M". */
 export function formatNumber(n: number): string {
   if (!Number.isFinite(n)) return '–';
   const a = Math.abs(n);
@@ -17,7 +21,7 @@ export function formatNumber(n: number): string {
   if (a < 10_000) return sign + group(a);
   if (a < 1_000_000) return sign + compact(a / 1_000, 'k');
   if (a < 1_000_000_000) return sign + compact(a / 1_000_000, 'M');
-  return sign + compact(a / 1_000_000_000, 'Md');
+  return sign + compact(a / 1_000_000_000, fr() ? 'Md' : 'B');
 }
 
 export interface Delta {
@@ -52,7 +56,7 @@ export function formatBucket(d: Date, interval: Interval, tz: string, long = fal
   if (interval === 'hour' || interval === '15min') Object.assign(opt, long ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit' });
   else if (interval === 'month') Object.assign(opt, long ? { month: 'long', year: 'numeric' } : { month: 'short', year: '2-digit' });
   else Object.assign(opt, long ? { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
-  return new Intl.DateTimeFormat('fr-FR', opt).format(d);
+  return new Intl.DateTimeFormat(intlTag(), opt).format(d);
 }
 
 /** Distance in points between two x-axis labels so that about `target` fit. 15-minute points keep labels on whole hours. */
@@ -63,5 +67,5 @@ export function tickStep(n: number, target: number, interval: Interval): number 
 
 /** Caption under a KPI delta: always says what the comparison is against, even when no percentage can be computed. */
 export function previousCaption(prev: number): string {
-  return `vs ${formatNumber(prev)} la période précédente`;
+  return tr('vs {n} la période précédente', { n: formatNumber(prev) });
 }

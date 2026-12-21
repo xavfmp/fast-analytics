@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Logo from '../components/Logo.svelte';
   import { ApiError, get, post } from '../lib/api';
+  import { t, tr } from '../lib/i18n';
   import { verifyApiError } from '../lib/register';
   import { authStatus, me, navigate, route } from '../lib/store';
   import type { Account } from '../lib/types';
@@ -10,13 +11,13 @@
   let error = $state('');
 
   onMount(async () => {
-    if (!token) { error = 'Ce lien est incomplet. Recommencez votre inscription.'; return; }
+    if (!token) { error = tr('Ce lien est incomplet. Recommencez votre inscription.'); return; }
     try {
       me.set(await post<Account>('/api/auth/verify', { token }));
       try { authStatus.set(await get('/api/auth/status')); } catch { /* not critical */ }
       navigate('/');
     } catch (err) {
-      error = err instanceof ApiError ? verifyApiError(err.status, err.message) : 'Erreur réseau';
+      error = err instanceof ApiError ? verifyApiError(err.status, err.raw) : tr('Erreur réseau');
     }
   });
 </script>
@@ -25,13 +26,13 @@
   <div class="card box">
     <div class="brand"><Logo size={36} /></div>
     {#if error}
-      <h1>Confirmation impossible</h1>
+      <h1>{$t('Confirmation impossible')}</h1>
       <p class="error" role="alert">{error}</p>
-      <a class="btn go" href="#/register">Créer un compte</a>
-      <p class="back"><a href="#/login">Se connecter</a></p>
+      <a class="btn go" href="#/register">{$t('Créer un compte')}</a>
+      <p class="back"><a href="#/login">{$t('Se connecter')}</a></p>
     {:else}
-      <h1>Confirmation en cours…</h1>
-      <p class="muted lead" aria-busy="true">Nous activons votre compte.</p>
+      <h1>{$t('Confirmation en cours…')}</h1>
+      <p class="muted lead" aria-busy="true">{$t('Nous activons votre compte.')}</p>
     {/if}
   </div>
 </main>

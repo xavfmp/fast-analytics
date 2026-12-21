@@ -4,6 +4,7 @@
   import Moon from '@lucide/svelte/icons/moon';
   import Sun from '@lucide/svelte/icons/sun';
   import Logo from './components/Logo.svelte';
+  import LangSwitch from './components/LangSwitch.svelte';
   import Toasts from './components/Toasts.svelte';
   import UserMenu from './components/UserMenu.svelte';
   import AuthForm from './pages/AuthForm.svelte';
@@ -16,6 +17,7 @@
   import Admin from './pages/Admin.svelte';
   import SiteView from './pages/SiteView.svelte';
   import { get, post, setUnauthorizedHandler } from './lib/api';
+  import { t } from './lib/i18n';
   import { prefersReducedMotion } from './lib/motion';
   import { matchSiteRoute } from './lib/nav';
   import { authStatus, me, navigate, route, sites, toggleTheme } from './lib/store';
@@ -65,13 +67,14 @@
   <a class="brand" href="#/"><Logo size={24} /><span class="name">fastanalytics</span></a>
   {#if $me && $sites.length && siteMatch}
     <span class="sep" aria-hidden="true">/</span>
-    <select class="pick" aria-label="Site" value={siteMatch[1]} onchange={(e) => navigate(`/site/${e.currentTarget.value}`)}>
+    <select class="pick" aria-label={$t('Site')} value={siteMatch[1]} onchange={(e) => navigate(`/site/${e.currentTarget.value}`)}>
       {#each $sites as s (s.id)}<option value={String(s.id)}>{s.domain}</option>{/each}
     </select>
   {/if}
   <div class="spacer"></div>
-  {#if $me}<a class="nav" href="#/" class:on={path === '/'}>Sites</a>{/if}
-  <button class="btn ghost icon" onclick={flip} aria-label="Changer de thème" title="Changer de thème">
+  {#if $me}<a class="nav" href="#/" class:on={path === '/'}>{$t('Sites')}</a>{/if}
+  <LangSwitch />
+  <button class="btn ghost icon" onclick={flip} aria-label={$t('Changer de thème')} title={$t('Changer de thème')}>
     {#if dark}<Sun size={17} />{:else}<Moon size={17} />{/if}
   </button>
   {#if $me}<UserMenu email={$me.email} role={$me.role} onlogout={logout} />{/if}
@@ -108,7 +111,7 @@
 <Toasts />
 
 <footer class="foot muted">
-  Aucun cookie, aucune IP stockée · <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>
+  {$t('Aucun cookie, aucune IP stockée')} · <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>
 </footer>
 
 <style>

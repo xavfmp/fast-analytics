@@ -4,6 +4,7 @@
   import Shield from '@lucide/svelte/icons/shield';
   import User from '@lucide/svelte/icons/user';
   import { monogram } from '../lib/avatar';
+  import { t } from '../lib/i18n';
 
   let { email, role, onlogout }: { email: string; role: string; onlogout: () => void } = $props();
 
@@ -38,10 +39,10 @@
   {#if open}
     <!-- svelte-ignore a11y_interactive_supports_focus -->
     <div class="menu card" role="menu" onkeydown={arrows}>
-      <div class="who"><b>{email}</b><span class="muted">{role === 'admin' ? 'Administrateur' : 'Membre'}</span></div>
-      <a role="menuitem" href="#/account" onclick={close}><User size={15} />Compte</a>
-      {#if role === 'admin'}<a role="menuitem" href="#/admin" onclick={close}><Shield size={15} />Administration</a>{/if}
-      <button role="menuitem" onclick={() => { close(); onlogout(); }}><LogOut size={15} />Déconnexion</button>
+      <div class="who"><b>{email}</b><span class="muted">{role === 'admin' ? $t('Administrateur') : $t('Membre')}</span></div>
+      <a role="menuitem" href="#/account" onclick={close}><User size={15} />{$t('Compte')}</a>
+      {#if role === 'admin'}<a role="menuitem" href="#/admin" onclick={close}><Shield size={15} />{$t('Administration')}</a>{/if}
+      <button role="menuitem" onclick={() => { close(); onlogout(); }}><LogOut size={15} />{$t('Déconnexion')}</button>
     </div>
   {/if}
 </div>

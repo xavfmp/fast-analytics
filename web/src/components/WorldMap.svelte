@@ -6,6 +6,7 @@
   import { HeatLayer } from 'leaflet.heat';
   import { clusterCities, heatPoints } from '../lib/cluster';
   import { formatNumber } from '../lib/format';
+  import { t, tr } from '../lib/i18n';
   import { valueLabel } from '../lib/labels';
   import { computeRange } from '../lib/period';
   import type { City, PeriodKey } from '../lib/types';
@@ -62,7 +63,7 @@
       if (k.count === 1) {
         const c = k.cities[0];
         L.circleMarker([c.lat, c.lon], { radius: r, className: 'fa-pt', weight: 2 })
-          .bindTooltip(`<b>${esc(label(c))}</b><br>${formatNumber(c.visitors)} visiteurs`, { direction: 'top' })
+          .bindTooltip(`<b>${esc(label(c))}</b><br>${tr('{n} visiteur|{n} visiteurs', { n: c.visitors })}`, { direction: 'top' })
           .on('click', () => onfilter('city', c.city))
           .addTo(markers);
       } else {
@@ -71,7 +72,7 @@
         L.marker([k.lat, k.lon], {
           icon: L.divIcon({ className: 'fa-cl', html: `<span>${formatNumber(k.visitors)}</span>`, iconSize: [d, d] }),
         })
-          .bindTooltip(`<b>${k.count} villes · ${formatNumber(k.visitors)} visiteurs</b><br>${top}${k.count > 5 ? '<br>…' : ''}`, { direction: 'top' })
+          .bindTooltip(`<b>${tr('{n} ville|{n} villes', { n: k.count })} · ${tr('{n} visiteur|{n} visiteurs', { n: k.visitors })}</b><br>${top}${k.count > 5 ? '<br>…' : ''}`, { direction: 'top' })
           .on('click', () => map!.fitBounds(L.latLngBounds(k.cities.map((c) => [c.lat, c.lon] as [number, number])), { padding: [60, 60], maxZoom: 14 }))
           .addTo(markers);
       }
@@ -104,16 +105,16 @@
 
 <section class="card map" class:dim={loading && cities.length > 0}>
   <header>
-    <h2>Carte</h2>
-    <div class="seg" role="group" aria-label="Affichage de la carte">
-      <button type="button" class:on={mode === 'heat'} aria-pressed={mode === 'heat'} onclick={() => (mode = 'heat')}>Chaleur</button>
-      <button type="button" class:on={mode === 'points'} aria-pressed={mode === 'points'} onclick={() => (mode = 'points')}>Points</button>
+    <h2>{$t('Carte')}</h2>
+    <div class="seg" role="group" aria-label={$t('Affichage de la carte')}>
+      <button type="button" class:on={mode === 'heat'} aria-pressed={mode === 'heat'} onclick={() => (mode = 'heat')}>{$t('Chaleur')}</button>
+      <button type="button" class:on={mode === 'points'} aria-pressed={mode === 'points'} onclick={() => (mode = 'points')}>{$t('Points')}</button>
     </div>
   </header>
   <div class="frame">
     <div class="leaf fa-map" bind:this={el}></div>
     {#if !cities.length && !loading}
-      <p class="none card muted">Aucune ville localisée sur cette période. Les coordonnées sont enregistrées pour les nouvelles visites.</p>
+      <p class="none card muted">{$t('Aucune ville localisée sur cette période. Les coordonnées sont enregistrées pour les nouvelles visites.')}</p>
     {/if}
   </div>
 </section>

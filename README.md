@@ -20,6 +20,7 @@ Essayez-le sans rien installer : [voir la démo en ligne](https://fastanalytics.
 - **Script de collecte de moins de 1 Ko**, qui respecte « Do Not Track » et Global Privacy Control.
 - **Multi-comptes** : chaque compte gère ses propres sites ; lien public en lecture seule par site ; jetons d'API.
 - **Interface moderne** (Svelte, thème clair/sombre, mobile) embarquée dans un seul binaire Go.
+- **Français et anglais** : interface, documentation de l'API, e-mails et page d'accueil (`/` en anglais par défaut et en français si le navigateur le demande, `/fr` et `/en` pour forcer la langue, avec `hreflang` et sitemap). La langue suit le navigateur et se change depuis l'en-tête.
 - **Géolocalisation locale** (ville, région, pays, FAI) avec DB-IP Lite, détection des navigateurs/systèmes/appareils et des robots, sans service tiers.
 - **Onglet Robots** : les robots identifiés (Googlebot, Bingbot, GPTBot, ChatGPT-User, Meta AI, Censys, Shodan, SEO, réseaux sociaux, outils…) sont comptés à part, par nom et catégorie, sans aucune adresse IP, et exclus des statistiques de visiteurs. Seuls ceux qui exécutent le script ou chargent le pixel sont visibles.
 - Stockage : **ClickHouse** pour les visites (cumuls horaires par vues matérialisées), **SQLite** pour les comptes et les sites.
@@ -55,7 +56,7 @@ docker compose pull && docker compose up -d   # image publiée sur Docker Hub
 docker compose up -d --build
 ```
 
-L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.3.0`, une version par release). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
+L'image est disponible sur Docker Hub : [`xjulie92400/fastanalytics`](https://hub.docker.com/r/xjulie92400/fastanalytics) (tags `latest` et `0.4.0`, une version par release). Le code source est sur [GitHub](https://github.com/xavfmp/fast-analytics).
 
 Ouvrez <http://localhost:8080/#/setup> pour créer le premier compte (administrateur), ajoutez un site, puis collez dans le `<head>` de votre page :
 

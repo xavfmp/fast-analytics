@@ -3,6 +3,7 @@
   import CopyButton from './CopyButton.svelte';
   import Section from './Section.svelte';
   import { ApiError, get, post } from '../lib/api';
+  import { t, tr } from '../lib/i18n';
   import { me } from '../lib/store';
   import type { Account } from '../lib/types';
   import { cleanCode, codeProblem, recoveryText, twoFactorApiError } from '../lib/twofactor';
@@ -29,7 +30,7 @@
   async function run(fn: () => Promise<void>) {
     busy = true; error = '';
     try { await fn(); } catch (err) {
-      error = err instanceof ApiError ? twoFactorApiError(err.status, err.message) : 'Erreur réseau';
+      error = err instanceof ApiError ? twoFactorApiError(err.status, err.raw) : tr('Erreur réseau');
     } finally { busy = false; }
   }
 
@@ -58,7 +59,7 @@
       await post('/api/auth/2fa/disable', { password, code: cleanCode(code) });
       await refreshMe();
       reset();
-      pushToast('Double authentification désactivée.');
+      pushToast(tr('Double authentification désactivée.'));
     });
   };
   const regen = (e: SubmitEvent) => {
@@ -77,59 +78,59 @@
   }
 </script>
 
-<Section title="Double authentification" desc="Un code à 6 chiffres généré par une application (Aegis, Google Authenticator, 1Password…) est demandé après le mot de passe.">
+<Section title={$t('Double authentification')} desc={$t('Un code à 6 chiffres généré par une application (Aegis, Google Authenticator, 1Password…) est demandé après le mot de passe.')}>
   {#if step === 'codes'}
     <div class="fresh">
-      <b>Conservez ces codes de secours</b>
-      <p class="muted note">Chacun ne sert qu'une fois, si vous perdez votre téléphone. Ils ne seront plus affichés.</p>
+      <b>{$t('Conservez ces codes de secours')}</b>
+      <p class="muted note">{$t("Chacun ne sert qu'une fois, si vous perdez votre téléphone. Ils ne seront plus affichés.")}</p>
       <ul class="codes">{#each codes as c (c)}<li><code>{c}</code></li>{/each}</ul>
       <div class="row">
-        <CopyButton text={codes.join('\n')} label="Copier" />
-        <button class="btn" type="button" onclick={download}>Télécharger</button>
-        <button class="btn primary" type="button" onclick={() => reset()}>J'ai conservé mes codes</button>
+        <CopyButton text={codes.join('\n')} label={$t('Copier')} />
+        <button class="btn" type="button" onclick={download}>{$t('Télécharger')}</button>
+        <button class="btn primary" type="button" onclick={() => reset()}>{$t("J'ai conservé mes codes")}</button>
       </div>
     </div>
   {:else if step === 'setup'}
     <form class="setup" onsubmit={enable}>
-      <div class="qr" aria-label="QR code à scanner">{@html qr}</div>
+      <div class="qr" aria-label={$t('QR code à scanner')}>{@html qr}</div>
       <div class="side">
-        <p>1. Scannez ce QR code avec votre application.</p>
-        <p class="muted">Impossible de scanner ? Saisissez cette clé : <code class="key">{secret}</code></p>
-        <p>2. Saisissez le code à 6 chiffres affiché.</p>
-        <div class="field"><label for="tf-code">Code</label><input id="tf-code" inputmode="numeric" autocomplete="one-time-code" required bind:value={code} /></div>
+        <p>{$t('1. Scannez ce QR code avec votre application.')}</p>
+        <p class="muted">{$t('Impossible de scanner ? Saisissez cette clé :')} <code class="key">{secret}</code></p>
+        <p>{$t('2. Saisissez le code à 6 chiffres affiché.')}</p>
+        <div class="field"><label for="tf-code">{$t('Code')}</label><input id="tf-code" inputmode="numeric" autocomplete="one-time-code" required bind:value={code} /></div>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
         <div class="row">
-          <button class="btn primary" disabled={busy}>Activer</button>
-          <button class="btn" type="button" onclick={() => reset()}>Annuler</button>
+          <button class="btn primary" disabled={busy}>{$t('Activer')}</button>
+          <button class="btn" type="button" onclick={() => reset()}>{$t('Annuler')}</button>
         </div>
       </div>
     </form>
   {:else if enabled}
-    <p class="status"><span class="badge accent">Activée</span></p>
+    <p class="status"><span class="badge accent">{$t('Activée')}</span></p>
     {#if step === 'disable'}
       <form class="pw" onsubmit={disable}>
-        <div class="field"><label for="d-pw">Mot de passe</label><input id="d-pw" type="password" autocomplete="current-password" required bind:value={password} /></div>
-        <div class="field"><label for="d-code">Code de l'application ou code de secours</label><input id="d-code" autocomplete="one-time-code" required bind:value={code} /></div>
+        <div class="field"><label for="d-pw">{$t('Mot de passe')}</label><input id="d-pw" type="password" autocomplete="current-password" required bind:value={password} /></div>
+        <div class="field"><label for="d-code">{$t("Code de l'application ou code de secours")}</label><input id="d-code" autocomplete="one-time-code" required bind:value={code} /></div>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
-        <div class="row"><button class="btn danger" disabled={busy}>Désactiver</button><button class="btn" type="button" onclick={() => reset()}>Annuler</button></div>
+        <div class="row"><button class="btn danger" disabled={busy}>{$t('Désactiver')}</button><button class="btn" type="button" onclick={() => reset()}>{$t('Annuler')}</button></div>
       </form>
     {:else if step === 'regen'}
       <form class="pw" onsubmit={regen}>
-        <p class="muted">Les codes de secours actuels cesseront de fonctionner.</p>
-        <div class="field"><label for="r-pw">Mot de passe</label><input id="r-pw" type="password" autocomplete="current-password" required bind:value={password} /></div>
+        <p class="muted">{$t('Les codes de secours actuels cesseront de fonctionner.')}</p>
+        <div class="field"><label for="r-pw">{$t('Mot de passe')}</label><input id="r-pw" type="password" autocomplete="current-password" required bind:value={password} /></div>
         {#if error}<p class="error" role="alert">{error}</p>{/if}
-        <div class="row"><button class="btn primary" disabled={busy}>Générer de nouveaux codes</button><button class="btn" type="button" onclick={() => reset()}>Annuler</button></div>
+        <div class="row"><button class="btn primary" disabled={busy}>{$t('Générer de nouveaux codes')}</button><button class="btn" type="button" onclick={() => reset()}>{$t('Annuler')}</button></div>
       </form>
     {:else}
       <div class="row">
-        <button class="btn" type="button" onclick={() => reset('regen')}>Nouveaux codes de secours</button>
-        <button class="btn" type="button" onclick={() => reset('disable')}>Désactiver</button>
+        <button class="btn" type="button" onclick={() => reset('regen')}>{$t('Nouveaux codes de secours')}</button>
+        <button class="btn" type="button" onclick={() => reset('disable')}>{$t('Désactiver')}</button>
       </div>
     {/if}
   {:else}
-    <p class="muted none">Désactivée. Ajoutez une seconde étape à la connexion.</p>
+    <p class="muted none">{$t('Désactivée. Ajoutez une seconde étape à la connexion.')}</p>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
-    <button class="btn primary" type="button" disabled={busy} onclick={start}>Activer</button>
+    <button class="btn primary" type="button" disabled={busy} onclick={start}>{$t('Activer')}</button>
   {/if}
 </Section>
 
