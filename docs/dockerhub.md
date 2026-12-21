@@ -35,7 +35,7 @@ Create a folder with these two files.
 ```yaml
 services:
   app:
-    image: xjulie92400/fastanalytics:latest   # or pin a version, e.g. :0.6.0
+    image: xjulie92400/fastanalytics:latest   # or pin a version, e.g. :0.7.0
     restart: unless-stopped
     depends_on:
       clickhouse:
