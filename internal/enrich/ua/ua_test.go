@@ -60,3 +60,28 @@ func TestParseGarbageDoesNotPanic(t *testing.T) {
 		_ = p.Parse(s)
 	}
 }
+
+func TestParseCurrentDevices(t *testing.T) {
+	p := newParser(t)
+	for ua, want := range map[string]struct{ browser, os, device string }{
+		"Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36":                {"Chrome", "Android", "tablet"},
+		"Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro XL) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36":  {"Chrome", "Android", "mobile"},
+		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0": {"Microsoft Edge", "Windows", "desktop"},
+	} {
+		if r := p.Parse(ua); r.Browser != want.browser || r.OS != want.os || r.DeviceType != want.device {
+			t.Errorf("%q: %+v", ua, r)
+		}
+	}
+}
+
+func TestParseNamesRecentBots(t *testing.T) {
+	p := newParser(t)
+	for ua, name := range map[string]string{
+		"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)": "GPTBot",
+		"meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)":              "Meta-ExternalAgent",
+	} {
+		if r := p.Parse(ua); !r.IsBot || r.BotName != name {
+			t.Errorf("%q: %+v", ua, r)
+		}
+	}
+}

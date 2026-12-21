@@ -1,4 +1,10 @@
 The files under regexes/ come from the Matomo Device Detector project
-(https://github.com/matomo-org/device-detector), licensed under LGPL-3.0,
-as packaged by github.com/gamebtc/devicedetector (MIT, see LICENSE-devicedetector).
-They are used unmodified as data.
+(https://github.com/matomo-org/device-detector, commit 9652679 of 2026-12-20),
+licensed under LGPL-3.0. They are read by github.com/gamebtc/devicedetector
+(MIT, see LICENSE-devicedetector).
+
+They are used as data, with one change: the library's regular-expression engine
+rejects the escape "\_" (and "\\_"), so those are written "_" in the files.
+To refresh them, copy the upstream regexes/ directory over this one and apply
+the same change (the tests in ua_test.go fail with a "Compile(...)" panic
+until it is done).

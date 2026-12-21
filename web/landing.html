@@ -31,6 +31,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"fastanalytics","applicationCategory":"BusinessApplication","operatingSystem":"Linux","inLanguage":["fr","en"],"license":"https://www.gnu.org/licenses/agpl-3.0.html","codeRepository":"https://github.com/xavfmp/fast-analytics","isAccessibleForFree":true,"url":{{.PageURL}},"description":{{t "Analytique web sans cookie, auto-hébergée."}}{{if .Cloud}},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}{{end}}}
 </script>
+<script type="application/ld+json">{{.FAQJSON}}</script>
 <script>function fwd(){if(/^#\/./.test(location.hash))location.replace("/app"+location.search+location.hash)}fwd();addEventListener("hashchange",fwd)</script>
 <script>(function(){var l=function(){try{return localStorage.getItem("fa-lang")}catch(e){}};
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-lang],a[href^='/app']");if(a)try{localStorage.setItem("fa-lang",a.getAttribute("data-lang")||document.documentElement.lang)}catch(x){}});
@@ -96,6 +97,13 @@ footer a{color:inherit;text-decoration:underline}
 @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--border)}.split{grid-template-columns:1fr}.rows+.rows{border-left:0;border-top:1px solid var(--border)}dl{grid-template-columns:1fr}.hero{padding-top:36px}.way{padding:22px}}
 @media (max-width:480px){header .btn{padding:8px 12px;font-size:14px}.brand span{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.faq{border-bottom:1px solid var(--border);max-width:900px}
+.faq details{border-top:1px solid var(--border);padding:16px 0}
+.faq summary{cursor:pointer;font-weight:650;letter-spacing:-.01em;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ink-3);font-weight:400;font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq p{margin:10px 0 0;color:var(--ink-2);font-size:15.5px}
 </style>
 {{if .SelfSite}}<script defer data-domain="{{.SelfSite}}" src="{{.BaseURL}}a.js"></script>
 {{end}}</head>
@@ -175,6 +183,15 @@ footer a{color:inherit;text-decoration:underline}
     <div><dt>{{t "Plusieurs sites, plusieurs comptes"}}</dt><dd>{{t "Chaque compte gère ses propres sites. Connexion par mot de passe, double authentification ou passkey."}}</dd></div>
     <div><dt>{{t "Thème clair et sombre"}}</dt><dd>{{t "Interface rapide, qui s'adapte au mobile."}}</dd></div>
   </dl>
+</section>
+
+<section id="faq">
+  <h2>{{t "Questions fréquentes"}}</h2>
+  <p class="intro">{{t "Ce que les gens demandent avant d'essayer fastanalytics."}}</p>
+  <div class="faq">
+    {{range .FAQ}}<details><summary>{{.Q}}</summary><p>{{.A}}</p></details>
+    {{end}}
+  </div>
 </section>
 
 <section id="options">

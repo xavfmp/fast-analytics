@@ -264,6 +264,9 @@ func TestEveryLandingTextHasAnEnglishWording(t *testing.T) {
 			used[strings.ReplaceAll(m[1], `\"`, `"`)] = true
 		}
 	}
+	for _, f := range landingFAQ {
+		used[f.Q], used[f.A] = true, true
+	}
 	for k := range used {
 		if _, ok := enLanding[k]; !ok {
 			t.Errorf("no English wording for %q", k)
@@ -384,5 +387,19 @@ func TestLegalNoticeCanSayThePublisherIsAPrivateIndividual(t *testing.T) {
 	}
 	if strings.Contains(legalPage("/en/legal", "").Body.String(), "identity has been given") {
 		t.Error("the note is only for private individuals")
+	}
+}
+
+func TestLandingHasAFAQWithStructuredData(t *testing.T) {
+	for lang, want := range map[string][]string{"en": {"Do I need a cookie banner?", `"@type":"FAQPage"`, `"inLanguage":"en"`, "<details>"}, "fr": {"Faut-il afficher un bandeau de cookies ?", `"inLanguage":"fr"`}} {
+		b := landingFor("/"+lang, "")
+		for _, w := range want {
+			if !strings.Contains(b, w) {
+				t.Errorf("%s: lacks %q", lang, w)
+			}
+		}
+	}
+	if strings.Contains(landingFor("/en", ""), "bandeau de cookies") {
+		t.Error("the English page must not carry the French FAQ")
 	}
 }

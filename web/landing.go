@@ -35,10 +35,12 @@ type Legal struct {
 }
 
 type landingData struct {
-	LegalURL  string // empty: no legal notice page
-	BaseURL   string // always ends with "/"
-	PageURL   string // URL of this language's page
-	Lang      string // fr | en
+	FAQ       []faqItem   // questions and answers in the page language
+	FAQJSON   template.JS // the same as schema.org FAQPage
+	LegalURL  string      // empty: no legal notice page
+	BaseURL   string      // always ends with "/"
+	PageURL   string      // URL of this language's page
+	Lang      string      // fr | en
 	OtherLang string
 	OtherName string // name of the other language, in that language
 	OtherURL  string
@@ -97,6 +99,7 @@ func (o Options) landingHTML(lang string) ([]byte, error) {
 	if lang == "en" {
 		d.OtherLang, d.OtherName, d.OtherURL, d.OGLocale, d.OGAlt = "fr", "Français", o.base()+"fr", "en_GB", "fr_FR"
 	}
+	d.FAQ, d.FAQJSON = faqFor(lang)
 	var b bytes.Buffer
 	err = tm.Execute(&b, d)
 	return b.Bytes(), err
