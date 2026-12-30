@@ -37,6 +37,8 @@ echo -n 'mot de passe' | docker compose exec -T app fastanalytics create-admin a
 
 Le mot de passe est lu sur l'entrée standard (10 à 256 caractères). Un administrateur peut aussi réinitialiser le mot de passe d'un autre compte depuis l'écran Administration.
 
+![Page Administration : lien d'invitation, liste des comptes et création d'un compte](screenshots/administration.fr.webp)
+
 ## Derrière un proxy inverse
 
 Sans configuration, l'IP retenue est celle de la connexion TCP et `X-Forwarded-For` est ignoré (il est falsifiable). Derrière un proxy, listez ses adresses :

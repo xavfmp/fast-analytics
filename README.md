@@ -65,6 +65,10 @@ Ouvrez <http://localhost:8080/#/setup> pour créer le premier compte (administra
 <script defer data-domain="exemple.com" src="http://localhost:8080/a.js"></script>
 ```
 
+![Création du premier compte : adresse e-mail et mot de passe de l'administrateur](docs/screenshots/setup.fr.webp)
+
+![Réglages d'un site : domaine, fuseau horaire, script à copier et lien public en lecture seule](docs/screenshots/site-settings.fr.webp)
+
 Pour un déploiement réel, placez un proxy inverse HTTPS devant l'application, définissez `FA_BASE_URL` et `FA_TRUSTED_PROXIES` (voir [docs/operations.md](docs/operations.md)), et changez `FA_CH_PASSWORD`.
 
 ## Configuration

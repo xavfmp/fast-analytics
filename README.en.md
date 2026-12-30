@@ -1,4 +1,4 @@
-<!-- translated-from: README.md 78fbcfe71add4026ad71512f732fd137b631ba92 -->
+<!-- translated-from: README.md 5c15da5b4aaf7ec0f2093203a9422bb7ec30457d -->
 # fastanalytics
 
 **[Français](README.md)** · English
@@ -63,6 +63,10 @@ Open <http://localhost:8080/#/setup> to create the first (admin) account, add a 
 ```html
 <script defer data-domain="example.com" src="http://localhost:8080/a.js"></script>
 ```
+
+![Creating the first account: administrator's email address and password](docs/screenshots/setup.en.webp)
+
+![Site settings: domain, time zone, script to copy and read-only public link](docs/screenshots/site-settings.en.webp)
 
 For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` and `FA_TRUSTED_PROXIES` (see [docs/operations.en.md](docs/operations.en.md)), and change `FA_CH_PASSWORD`.
 
