@@ -48,9 +48,10 @@ Les valeurs des autres projets sont approximatives et peuvent évoluer : vérifi
 
 ## Démarrage
 
-Prérequis : Docker avec Compose.
+Prérequis : Docker avec Compose, et Git.
 
 ```bash
+git clone https://github.com/xavfmp/fast-analytics.git fastanalytics && cd fastanalytics
 docker compose pull && docker compose up -d   # image publiée sur Docker Hub
 # ou, pour compiler depuis les sources :
 docker compose up -d --build
@@ -78,7 +79,7 @@ Pour un déploiement réel, placez un proxy inverse HTTPS devant l'application, 
 | `FA_REGISTRATION` | `invite` | `invite`, `open` ou `closed` |
 | `FA_MAX_SITES` | `0` | nombre maximal de sites par compte (les administrateurs n'ont pas de limite) ; `0` = illimité |
 | `FA_LANDING` | `true` | `false` pour ne pas servir la page d'accueil : `/` ouvre directement l'application (connexion), sans indexation par les moteurs de recherche |
-| `FA_LEGAL_NAME` | vide | Éditeur de l'instance : active la page de mentions légales (`/legal`, `/fr/legal`, `/en/legal`), liée depuis la page d'accueil. Complétez avec `FA_LEGAL_PUBLISHER` (directeur de la publication, défaut : l'éditeur), `FA_LEGAL_ADDRESS`, `FA_LEGAL_EMAIL` `FA_LEGAL_HOST` (hébergeur) et `FA_LEGAL_INDIVIDUAL=true` (particulier : indique que l'identité est communiquée à l'hébergeur) |
+| `FA_LEGAL_NAME` | vide | Éditeur de l'instance : active la page de mentions légales (`/legal`, `/fr/legal`, `/en/legal`), liée depuis la page d'accueil. Complétez avec `FA_LEGAL_PUBLISHER` (directeur de la publication, défaut : l'éditeur), `FA_LEGAL_ADDRESS`, `FA_LEGAL_EMAIL`, `FA_LEGAL_HOST` (hébergeur) et `FA_LEGAL_INDIVIDUAL=true` (particulier : indique que l'identité est communiquée à l'hébergeur) |
 | `FA_DEMO_URL` | vide | Lien d'une démo publique : affiche un bouton « Voir la démo » sur la page d'accueil |
 | `FA_SELF_SITE` | vide | Nom d'hôte d'un site de cette instance (ex. `stats.example.org`) : ajoute la balise de collecte à la page d'accueil pour mesurer sa fréquentation |
 | `FA_RETENTION_MONTHS` | `12` | Rétention des visites brutes (les cumuls horaires sont conservés) |

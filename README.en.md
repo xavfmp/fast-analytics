@@ -1,3 +1,4 @@
+<!-- translated-from: README.md 78fbcfe71add4026ad71512f732fd137b631ba92 -->
 # fastanalytics
 
 **[Français](README.md)** · English
@@ -46,9 +47,10 @@ Figures for the other projects are approximate and may change: check their docum
 
 ## Getting started
 
-Requirements: Docker with Compose.
+Requirements: Docker with Compose, and Git.
 
 ```bash
+git clone https://github.com/xavfmp/fast-analytics.git fastanalytics && cd fastanalytics
 docker compose pull && docker compose up -d   # image published on Docker Hub
 # or, to build from source:
 docker compose up -d --build
@@ -62,7 +64,7 @@ Open <http://localhost:8080/#/setup> to create the first (admin) account, add a 
 <script defer data-domain="example.com" src="http://localhost:8080/a.js"></script>
 ```
 
-For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` and `FA_TRUSTED_PROXIES` (see [docs/operations.md](docs/operations.md)), and change `FA_CH_PASSWORD`.
+For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` and `FA_TRUSTED_PROXIES` (see [docs/operations.en.md](docs/operations.en.md)), and change `FA_CH_PASSWORD`.
 
 ## Configuration
 
@@ -77,7 +79,7 @@ For a real deployment, put an HTTPS reverse proxy in front, set `FA_BASE_URL` an
 | `FA_MAX_SITES` | `0` | maximum sites per account (admins are unlimited); `0` = unlimited |
 | `FA_LANDING` | `true` | `false` to skip the landing page: `/` opens the app (sign-in) directly and search engines are told not to index it |
 | `FA_LEGAL_NAME` | empty | Publisher of the instance: enables the legal notice page (`/legal`, `/fr/legal`, `/en/legal`), linked from the landing page. Complete it with `FA_LEGAL_PUBLISHER` (publication director, default: the publisher), `FA_LEGAL_ADDRESS`, `FA_LEGAL_EMAIL`, `FA_LEGAL_HOST` (hosting provider) and `FA_LEGAL_INDIVIDUAL=true` (private person: states that the identity was given to the host) |
-| `FA_DEMO_URL` | empty | Public demo link: shows a "Voir la démo" button on the landing page |
+| `FA_DEMO_URL` | empty | Public demo link: shows a "See the demo" button on the landing page |
 | `FA_SELF_SITE` | empty | Host name of a site of this instance (e.g. `stats.example.org`): adds the tracking tag to the landing page so it measures its own traffic |
 | `FA_RETENTION_MONTHS` | `12` | Retention of raw hits (hourly rollups are kept) |
 | `FA_GEO_AUTO_UPDATE` | `true` | Download/refresh the DB-IP Lite databases monthly |
