@@ -1,5 +1,7 @@
 # Exploitation
 
+**Français** · [English](operations.en.md)
+
 ## Sauvegardes
 
 Deux magasins, deux sauvegardes.
