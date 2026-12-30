@@ -1,4 +1,4 @@
-<!-- translated-from: docs/operations.md 2e82889cab95e4275c915e0e51d0c8c991fec77b -->
+<!-- translated-from: docs/operations.md b416a58c66502271918f59c4c2a4880275cc275f -->
 # Operations
 
 [Français](operations.md) · **English**
@@ -37,6 +37,8 @@ echo -n 'password' | docker compose exec -T app fastanalytics create-admin admin
 ```
 
 The password is read from standard input (10 to 256 characters). An administrator can also reset another account's password from the Administration screen.
+
+![Administration page: invitation link, list of accounts and account creation](screenshots/administration.en.webp)
 
 ## Behind a reverse proxy
 
